@@ -1,0 +1,237 @@
+/* Milaboard Design Tokens
+ * Extracted from Milaboard's core visual system.
+ * Works in standard documents (:root) and Shadow DOM (:host).
+ * Dark mode activates via .dark, [data-theme="dark"], or prefers-color-scheme: dark.
+ */
+
+:root,
+:host {
+  color-scheme: light dark;
+
+  /* Base neutral palette */
+  --mila-white: #ffffff;
+  --mila-n-50: #f7f7f7;
+  --mila-n-100: #f0f0f0;
+  --mila-n-150: #e8e8e8;
+  --mila-n-200: #e0e0e0;
+  --mila-n-300: #cccccc;
+  --mila-n-400: #b3b3b3;
+  --mila-n-500: #8c8c8c;
+  --mila-n-600: #6b6b6b;
+  --mila-n-700: #4a4a4a;
+  --mila-n-800: #333333;
+  --mila-n-850: #292929;
+  --mila-n-900: #1f1f1f;
+  --mila-black: #000000;
+
+  /* Shell surfaces */
+  --mila-shell-light: #ebedee;
+  --mila-shell-dark: #1d1d1d;
+  --mila-shell-raised-dark: #282828;
+  --mila-tool-tile-dark: #3d3d3d;
+
+  /* Cool ink scale (light mode text and dividers) */
+  --mila-c-50: #f5f6f7;
+  --mila-c-100: #eceef0;
+  --mila-c-200: #e2e5e9;
+  --mila-c-300: #cfd4da;
+  --mila-c-400: #aeb6bf;
+  --mila-c-500: #8b949e;
+  --mila-c-600: #5d6670;
+  --mila-c-700: #48515c;
+  --mila-c-800: #3a424d;
+  --mila-ink: #323b4a;
+  --mila-c-950: #232a35;
+
+  --mila-row-hover-light: #f3f3f4;
+  --mila-muted-ink-light: #767c86;
+  --mila-unsorted-button-text: #5f6672;
+
+  /* Typography */
+  --mila-font-sans: Inter, Helvetica, Arial, sans-serif, system-ui, 'Segoe UI Variable Display', 'Segoe UI', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+  --mila-font-serif: Georgia, 'Times New Roman', serif;
+  --mila-font-mono: RobotoMono, Menlo, 'Courier New', courier, monospace;
+
+  --mila-ui-scale: 1;
+  --mila-text-2xs: calc(10px * var(--mila-ui-scale));
+  --mila-text-xs: calc(11px * var(--mila-ui-scale));
+  --mila-text-sm: calc(12px * var(--mila-ui-scale));
+  --mila-text-md: calc(13px * var(--mila-ui-scale));
+  --mila-text-lg: calc(14px * var(--mila-ui-scale));
+  --mila-text-board-title: calc(15px * var(--mila-ui-scale));
+  --mila-text-xl: calc(16px * var(--mila-ui-scale));
+  --mila-text-header-title: calc(22px * var(--mila-ui-scale));
+  --mila-text-auth-heading: calc(24px * var(--mila-ui-scale));
+
+  /* Corner radii */
+  --mila-radius-xs: 2px;
+  --mila-radius-sm: 3px;
+  --mila-radius-md: 4px;
+  --mila-radius-lg: 6px;
+  --mila-radius-xl: 8px;
+  --mila-radius-2xl: 12px;
+  --mila-radius-board: 16px;
+  --mila-radius-pill: 999px;
+
+  /* Timing */
+  --mila-duration-fast: 150ms;
+  --mila-duration-normal: 220ms;
+
+  /* Brand and status accents */
+  --mila-accent: #f4511c;
+  --mila-accent-hover: #ff6600;
+  --mila-link-title: #f4511c;
+  --mila-success: #57c96a;
+  --mila-danger: #ff795a;
+  --mila-danger-text: #c73c31;
+  --mila-highlight: #ffed00;
+
+  /* Semantic roles (Light) */
+  --mila-page-bg: var(--mila-shell-light);
+  --mila-surface: var(--mila-white);
+  --mila-surface-raised: var(--mila-n-100);
+  --mila-menu-bg: var(--mila-white);
+  --mila-menu-border: var(--mila-c-200);
+  --mila-menu-hover: var(--mila-n-50);
+  --mila-menu-text: var(--mila-c-800);
+  --mila-input-bg: var(--mila-white);
+  --mila-hover-soft: var(--mila-n-50);
+  --mila-row-hover: var(--mila-row-hover-light);
+
+  --mila-divider: var(--mila-c-200);
+  --mila-edge: var(--mila-c-300);
+  --mila-edge-hover: var(--mila-c-400);
+  --mila-edge-focus: var(--mila-c-500);
+  --mila-auth-input-border: #bbbec3;
+
+  --mila-text-primary: var(--mila-ink);
+  --mila-text-heading: var(--mila-c-800);
+  --mila-text-label: var(--mila-c-700);
+  --mila-text-body: var(--mila-c-600);
+  --mila-text-muted: var(--mila-muted-ink-light);
+  --mila-text-icon: var(--mila-c-600);
+  --mila-logo-bg: var(--mila-ink);
+  --mila-logo-fg: var(--mila-white);
+
+  --mila-ok-bg: #eef9f0;
+  --mila-ok-border: #bce6c4;
+  --mila-ok-text: #1f6b32;
+  --mila-warn-bg: #fef7e6;
+  --mila-warn-border: #f3d79b;
+  --mila-warn-text: #85580a;
+  --mila-err-bg: #fef0ee;
+  --mila-err-border: #f5c2ba;
+  --mila-err-text: #b4342a;
+
+  /* Elevation */
+  --mila-shadow-sm: 0 1px 2px 0 color-mix(in srgb, var(--mila-black) 6%, transparent);
+  --mila-ctx-shadow:
+    0 8px 22px -6px color-mix(in srgb, var(--mila-c-950) 12%, transparent),
+    0 14px 32px -4px color-mix(in srgb, var(--mila-c-950) 14%, transparent),
+    0 2px 20px 4px color-mix(in srgb, var(--mila-c-950) 6%, transparent);
+  --mila-shadow-modal: 0 16px 36px color-mix(in srgb, var(--mila-c-950) 22%, transparent);
+}
+
+/* Explicit dark theme class or attribute */
+:root.dark,
+:root[data-theme='dark'],
+:host(.dark),
+:host([data-theme='dark']) {
+  --mila-link-title: #fb7051;
+  --mila-danger-text: #ff8f75;
+  --mila-unsorted-button-text: #bcbcbc;
+
+  --mila-page-bg: var(--mila-shell-dark);
+  --mila-surface: #2c2c2c;
+  --mila-surface-raised: var(--mila-n-800);
+  --mila-menu-bg: var(--mila-shell-raised-dark);
+  --mila-menu-border: var(--mila-n-800);
+  --mila-menu-hover: var(--mila-n-800);
+  --mila-menu-text: var(--mila-n-200);
+  --mila-input-bg: var(--mila-n-850);
+  --mila-hover-soft: var(--mila-n-800);
+  --mila-row-hover: var(--mila-n-800);
+
+  --mila-divider: var(--mila-n-700);
+  --mila-edge: var(--mila-n-700);
+  --mila-edge-hover: var(--mila-n-600);
+  --mila-edge-focus: var(--mila-n-500);
+  --mila-auth-input-border: var(--mila-n-700);
+
+  --mila-text-primary: var(--mila-n-100);
+  --mila-text-heading: var(--mila-n-100);
+  --mila-text-label: var(--mila-n-200);
+  --mila-text-body: var(--mila-n-400);
+  --mila-text-muted: var(--mila-n-500);
+  --mila-text-icon: var(--mila-n-200);
+  --mila-logo-bg: var(--mila-n-900);
+  --mila-logo-fg: var(--mila-white);
+
+  --mila-ok-bg: #1e2d22;
+  --mila-ok-border: #2f4d37;
+  --mila-ok-text: #86df97;
+  --mila-warn-bg: #312918;
+  --mila-warn-border: #564522;
+  --mila-warn-text: #f3d46b;
+  --mila-err-bg: #36201e;
+  --mila-err-border: #5c302c;
+  --mila-err-text: #ff9a85;
+
+  --mila-ctx-shadow:
+    0 8px 22px -6px color-mix(in srgb, var(--mila-black) 32%, transparent),
+    0 14px 32px -4px color-mix(in srgb, var(--mila-black) 34%, transparent),
+    0 2px 20px 4px color-mix(in srgb, var(--mila-black) 16%, transparent);
+  --mila-shadow-modal: 0 16px 36px color-mix(in srgb, var(--mila-black) 44%, transparent);
+}
+
+/* Automatic system dark theme when light mode is not forced */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme='light']),
+  :host(:not(.light):not([data-theme='light'])) {
+    --mila-link-title: #fb7051;
+    --mila-danger-text: #ff8f75;
+    --mila-unsorted-button-text: #bcbcbc;
+
+    --mila-page-bg: var(--mila-shell-dark);
+    --mila-surface: #2c2c2c;
+    --mila-surface-raised: var(--mila-n-800);
+    --mila-menu-bg: var(--mila-shell-raised-dark);
+    --mila-menu-border: var(--mila-n-800);
+    --mila-menu-hover: var(--mila-n-800);
+    --mila-menu-text: var(--mila-n-200);
+    --mila-input-bg: var(--mila-n-850);
+    --mila-hover-soft: var(--mila-n-800);
+    --mila-row-hover: var(--mila-n-800);
+
+    --mila-divider: var(--mila-n-700);
+    --mila-edge: var(--mila-n-700);
+    --mila-edge-hover: var(--mila-n-600);
+    --mila-edge-focus: var(--mila-n-500);
+    --mila-auth-input-border: var(--mila-n-700);
+
+    --mila-text-primary: var(--mila-n-100);
+    --mila-text-heading: var(--mila-n-100);
+    --mila-text-label: var(--mila-n-200);
+    --mila-text-body: var(--mila-n-400);
+    --mila-text-muted: var(--mila-n-500);
+    --mila-text-icon: var(--mila-n-200);
+    --mila-logo-bg: var(--mila-n-900);
+    --mila-logo-fg: var(--mila-white);
+
+    --mila-ok-bg: #1e2d22;
+    --mila-ok-border: #2f4d37;
+    --mila-ok-text: #86df97;
+    --mila-warn-bg: #312918;
+    --mila-warn-border: #564522;
+    --mila-warn-text: #f3d46b;
+    --mila-err-bg: #36201e;
+    --mila-err-border: #5c302c;
+    --mila-err-text: #ff9a85;
+
+    --mila-ctx-shadow:
+      0 8px 22px -6px color-mix(in srgb, var(--mila-black) 32%, transparent),
+      0 14px 32px -4px color-mix(in srgb, var(--mila-black) 34%, transparent),
+      0 2px 20px 4px color-mix(in srgb, var(--mila-black) 16%, transparent);
+    --mila-shadow-modal: 0 16px 36px color-mix(in srgb, var(--mila-black) 44%, transparent);
+  }
+}

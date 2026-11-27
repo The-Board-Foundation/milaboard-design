@@ -1,0 +1,26 @@
+{
+  "name": "@the-board-foundation/milaboard-design",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared CSS design tokens, fonts, brand marks, and UI primitives for Milaboard apps and extensions.",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.css",
+    "./index.css": "./src/index.css",
+    "./tokens.css": "./src/tokens.css",
+    "./fonts.css": "./src/fonts.css",
+    "./primitives.css": "./src/primitives.css",
+    "./fonts/*": "./fonts/*",
+    "./brand/*": "./brand/*"
+  },
+  "files": [
+    "src",
+    "fonts",
+    "brand",
+    "docs",
+    "preview.html",
+    "README.md"
+  ]
+}

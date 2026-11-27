@@ -1,0 +1,437 @@
+/* Milaboard UI Primitives
+ * Framework-free classes built on --mila-* design tokens.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.mila-root {
+  margin: 0;
+  font-family: var(--mila-font-sans);
+  font-size: var(--mila-text-md);
+  line-height: 1.45;
+  color: var(--mila-text-primary);
+  background: var(--mila-surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+.mila-page {
+  background: var(--mila-page-bg);
+  color: var(--mila-text-primary);
+  font-family: var(--mila-font-sans);
+}
+
+/* Flat panel with hairline dividers instead of nested bordered cards */
+.mila-panel {
+  background: var(--mila-surface);
+  color: var(--mila-text-primary);
+  display: flex;
+  flex-direction: column;
+}
+
+.mila-panel-elevated {
+  background: var(--mila-surface);
+  border: 1px solid var(--mila-divider);
+  border-radius: var(--mila-radius-xl);
+  box-shadow: var(--mila-ctx-shadow);
+  overflow: hidden;
+}
+
+.mila-section {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mila-section + .mila-section {
+  border-top: 1px solid var(--mila-divider);
+}
+
+.mila-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--mila-divider);
+}
+
+.mila-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--mila-divider);
+}
+
+/* Brand mark */
+.mila-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.mila-logo-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--mila-radius-pill);
+  background: var(--mila-logo-bg);
+  color: var(--mila-logo-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mila-logo-badge-lg {
+  width: 36px;
+  height: 36px;
+}
+
+/* Typography */
+.mila-title {
+  margin: 0;
+  font-size: var(--mila-text-lg);
+  font-weight: 600;
+  color: var(--mila-text-heading);
+  line-height: 1.25;
+}
+
+.mila-heading-serif {
+  margin: 0;
+  font-family: var(--mila-font-serif);
+  font-size: var(--mila-text-header-title);
+  font-weight: 600;
+  color: var(--mila-text-heading);
+  line-height: 1.25;
+}
+
+.mila-subtitle {
+  margin: 1px 0 0;
+  font-size: var(--mila-text-xs);
+  color: var(--mila-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mila-label {
+  font-size: var(--mila-text-xs);
+  font-weight: 600;
+  color: var(--mila-text-label);
+}
+
+.mila-hint {
+  margin: 0;
+  font-size: var(--mila-text-xs);
+  color: var(--mila-text-muted);
+  line-height: 1.4;
+}
+
+/* Fields and inputs */
+.mila-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: var(--mila-text-xs);
+  font-weight: 500;
+  color: var(--mila-text-label);
+}
+
+.mila-input,
+.mila-textarea,
+.mila-select {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--mila-radius-md);
+  border: 1px solid var(--mila-edge);
+  background: var(--mila-input-bg);
+  color: var(--mila-text-primary);
+  font-family: inherit;
+  font-size: var(--mila-text-md);
+  line-height: 1.35;
+  outline: none;
+}
+
+.mila-input::placeholder,
+.mila-textarea::placeholder {
+  color: var(--mila-text-muted);
+}
+
+.mila-input:hover,
+.mila-textarea:hover,
+.mila-select:hover {
+  border-color: var(--mila-edge-hover);
+}
+
+.mila-input:focus,
+.mila-textarea:focus,
+.mila-select:focus {
+  border-color: var(--mila-edge-focus);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mila-edge-focus) 30%, transparent);
+}
+
+.mila-textarea {
+  resize: vertical;
+}
+
+/* Buttons */
+.mila-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--mila-radius-md);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: var(--mila-text-sm);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mila-btn-full {
+  width: 100%;
+}
+
+.mila-btn-sm {
+  height: 28px;
+  padding: 0 9px;
+  font-size: var(--mila-text-xs);
+}
+
+.mila-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mila-btn-primary {
+  background: var(--mila-accent);
+  color: #ffffff;
+}
+
+.mila-btn-primary:hover:not(:disabled) {
+  background: var(--mila-accent-hover);
+}
+
+.mila-btn-secondary {
+  background: transparent;
+  color: var(--mila-text-primary);
+  border-color: var(--mila-edge);
+}
+
+.mila-btn-secondary:hover:not(:disabled) {
+  background: var(--mila-row-hover);
+  border-color: var(--mila-edge-hover);
+}
+
+.mila-btn-ghost {
+  background: transparent;
+  color: var(--mila-text-body);
+  border-color: transparent;
+}
+
+.mila-btn-ghost:hover:not(:disabled) {
+  background: var(--mila-row-hover);
+  color: var(--mila-text-primary);
+}
+
+.mila-btn-link {
+  border: none;
+  background: transparent;
+  color: var(--mila-text-muted);
+  font-family: inherit;
+  font-size: var(--mila-text-xs);
+  font-weight: 500;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.mila-btn-link:hover {
+  color: var(--mila-text-primary);
+  text-decoration: underline;
+}
+
+/* Tabs */
+.mila-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--mila-divider);
+}
+
+.mila-tab {
+  flex: 1;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--mila-text-muted);
+  font-family: inherit;
+  font-size: var(--mila-text-sm);
+  font-weight: 500;
+  padding: 9px 6px 7px;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+
+.mila-tab:hover {
+  color: var(--mila-text-primary);
+}
+
+.mila-tab[aria-selected='true'] {
+  color: var(--mila-text-heading);
+  font-weight: 600;
+  border-bottom-color: var(--mila-accent);
+}
+
+/* Segmented toggle */
+.mila-segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--mila-radius-md);
+  background: var(--mila-surface-raised);
+  gap: 2px;
+}
+
+.mila-segmented button {
+  border: none;
+  border-radius: var(--mila-radius-sm);
+  background: transparent;
+  color: var(--mila-text-muted);
+  font-family: inherit;
+  font-size: var(--mila-text-xs);
+  font-weight: 500;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.mila-segmented button[data-active='true'] {
+  background: var(--mila-surface);
+  color: var(--mila-text-heading);
+  font-weight: 600;
+  box-shadow: var(--mila-shadow-sm);
+}
+
+/* List rows (matches MoveToBoardPicker) */
+.mila-row {
+  width: 100%;
+  border: none;
+  border-radius: var(--mila-radius-lg);
+  background: transparent;
+  color: var(--mila-text-primary);
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  font-family: inherit;
+  font-size: var(--mila-text-md);
+  cursor: pointer;
+}
+
+.mila-row:hover {
+  background: var(--mila-row-hover);
+}
+
+.mila-row[data-selected='true'] {
+  background: var(--mila-surface-raised);
+  font-weight: 600;
+}
+
+.mila-board-tile {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #ffffff;
+}
+
+/* Badges and status banners */
+.mila-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--mila-radius-md);
+  background: var(--mila-surface-raised);
+  color: var(--mila-text-body);
+  font-size: var(--mila-text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mila-badge-accent {
+  background: color-mix(in srgb, var(--mila-accent) 14%, transparent);
+  color: var(--mila-link-title);
+}
+
+.mila-badge-ok {
+  background: var(--mila-ok-bg);
+  color: var(--mila-ok-text);
+}
+
+.mila-badge-warn {
+  background: var(--mila-warn-bg);
+  color: var(--mila-warn-text);
+}
+
+.mila-banner {
+  padding: 8px 10px;
+  border-radius: var(--mila-radius-md);
+  border: 1px solid var(--mila-divider);
+  background: var(--mila-surface-raised);
+  color: var(--mila-text-body);
+  font-size: var(--mila-text-sm);
+  line-height: 1.4;
+}
+
+.mila-banner-ok {
+  background: var(--mila-ok-bg);
+  border-color: var(--mila-ok-border);
+  color: var(--mila-ok-text);
+}
+
+.mila-banner-warn {
+  background: var(--mila-warn-bg);
+  border-color: var(--mila-warn-border);
+  color: var(--mila-warn-text);
+}
+
+.mila-banner-err {
+  background: var(--mila-err-bg);
+  border-color: var(--mila-err-border);
+  color: var(--mila-err-text);
+}
+
+/* Inline "or" divider (matches LoginPage) */
+.mila-divider-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--mila-text-xs);
+  color: var(--mila-text-muted);
+}
+
+.mila-divider-label::before,
+.mila-divider-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--mila-divider);
+}
+
+.hidden {
+  display: none !important;
+}
