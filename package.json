@@ -2,25 +2,35 @@
   "name": "@the-board-foundation/milaboard-design",
   "version": "0.1.0",
   "private": true,
-  "description": "Shared CSS design tokens, fonts, brand marks, and UI primitives for Milaboard apps and extensions.",
-  "sideEffects": [
-    "*.css"
-  ],
+  "description": "Shared design tokens, styles, and React components for Milaboard.",
+  "sideEffects": ["*.css"],
+  "scripts": {
+    "dev": "vite",
+    "build": "bun run build:react && bun run build:site",
+    "build:react": "vite build --config vite.react.config.ts && tsc -p tsconfig.build.json",
+    "build:site": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
   "exports": {
     ".": "./src/index.css",
     "./index.css": "./src/index.css",
     "./tokens.css": "./src/tokens.css",
     "./fonts.css": "./src/fonts.css",
     "./primitives.css": "./src/primitives.css",
+    "./react": { "types": "./dist/react/index.d.ts", "import": "./dist/react/index.js" },
     "./fonts/*": "./fonts/*",
     "./brand/*": "./brand/*"
   },
-  "files": [
-    "src",
-    "fonts",
-    "brand",
-    "docs",
-    "preview.html",
-    "README.md"
-  ]
+  "files": ["src", "fonts", "brand", "docs", "dist/react", "preview.html", "README.md"],
+  "peerDependencies": { "react": "^18.0.0 || ^19.0.0" },
+  "peerDependenciesMeta": { "react": { "optional": true } },
+  "devDependencies": {
+    "@types/react": "^19.2.3",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^4.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
 }

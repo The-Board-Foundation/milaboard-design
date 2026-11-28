@@ -45,3 +45,27 @@ Copy `src/fonts.css`, `src/tokens.css`, `src/primitives.css`, and `fonts/*` into
 ## Shadow DOM Overlays
 
 `src/tokens.css` targets both `:root` and `:host`. You can inline `tokens.css` directly into a Shadow DOM `<style>` tag so injected drawers and buttons inherit the exact Milaboard palette and system dark mode without leaking styles onto host pages.
+
+## React Components
+
+Build the package before consuming its React entry point, then import the shared styles and components:
+
+```sh
+bun install
+bun run build:react
+```
+
+```tsx
+import '@the-board-foundation/milaboard-design';
+import { Button, Input } from '@the-board-foundation/milaboard-design/react';
+
+function Example() {
+  return <form><label className="mila-field">Board name<Input /></label><Button type="submit" variant="primary">Save</Button></form>;
+}
+```
+
+The React entry requires React 18 or 19. It includes `Button`, `Input`, `Textarea`, `Select`, `Badge`, and `Banner`. Components accept native element props and `className`; form controls and buttons also forward refs. Buttons default to `type="button"`. Provide labels for form controls and use `type="submit"` for form submission.
+
+## Component Guide
+
+Run `bun run dev` to view the local guide. Run `bun run build` to build both the React entry and the static guide in `dist/site`. The existing CSS exports and standalone `preview.html` remain available without React.

@@ -1,15 +1,7 @@
 # Milaboard Design
 
-Framework-free design system for Milaboard web apps, browser extensions, and companion tools.
+The shared design system for Milaboard web apps, browser extensions, and companion tools.
 
-## Contents
+It includes CSS tokens and primitives, fonts, brand marks, React components, and a component guide. The CSS can also be used without React.
 
-- `src/tokens.css`: Canonical `--mila-*` color, surface, border, typography, radius, and shadow tokens for light and dark themes.
-- `src/fonts.css`: `@font-face` rules for `Inter` (variable) and `RobotoMono`.
-- `src/primitives.css`: Plain CSS primitives (`mila-*` classes) for flat panels, hairline dividers, buttons, inputs, tabs, rows, and banners.
-- `src/index.css`: Combined entry stylesheet importing fonts, tokens, and primitives.
-- `fonts/`: Bundled `InterVariable` and `RobotoMono` WOFF2 font files and license notices.
-- `brand/`: Canonical Milaboard SVG mark assets.
-- `preview.html`: Standalone static showcase page for light and dark surfaces.
-
-See [docs/guidelines.md](docs/guidelines.md) for visual rules and [docs/usage.md](docs/usage.md) for integration instructions.
+See [visual guidelines](docs/guidelines.md) and [usage](docs/usage.md).
