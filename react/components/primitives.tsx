@@ -265,7 +265,12 @@ export function Spinner({ size = 'md', label, className = '', ...props }: Spinne
       aria-hidden={label ? undefined : true}
       className={`mila-spinner mila-spinner-${size} ${className}`.trim()}
       {...props}
-    />
+    >
+      <svg className="mila-spinner-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <circle className="mila-spinner-track" cx="12" cy="12" r="9.5" />
+        <circle className="mila-spinner-arc" cx="12" cy="12" r="9.5" />
+      </svg>
+    </span>
   );
 }
 

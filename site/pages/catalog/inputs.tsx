@@ -523,11 +523,26 @@ export default function CheckboxExample() {
     slug: 'color-picker',
     name: 'Color picker',
     category: 'Inputs & Controls',
-    description: 'Choose preset, suggested, or custom colors for items.',
-    keywords: ['palette', 'swatch', 'color', 'theme'],
-    exports: ['ColorPicker', 'DEFAULT_COLOR_PRESETS', 'ITEM_ACCENT_PRESETS'],
-    cssClasses: ['.mila-color-picker', '.mila-color-grid', '.mila-color-swatch', '.mila-color-custom'],
-    tokens: ['--mila-menu-border', '--mila-outline-strong'],
+    description: 'Choose preset, suggested, text, highlight, or custom colors.',
+    keywords: ['palette', 'swatch', 'color', 'theme', 'text', 'highlight', 'formatting'],
+    exports: [
+      'ColorPicker',
+      'DEFAULT_COLOR_PRESETS',
+      'ITEM_ACCENT_PRESETS',
+      'TextMarkPalette',
+      'NOTE_TEXT_COLORS',
+      'NOTE_HIGHLIGHT_COLORS',
+    ],
+    cssClasses: [
+      '.mila-color-picker',
+      '.mila-color-grid',
+      '.mila-color-swatch',
+      '.mila-color-custom',
+      '.mila-text-mark-palette',
+      '.mila-text-mark-grid',
+      '.mila-text-mark-swatch',
+    ],
+    tokens: ['--mila-menu-border', '--mila-outline-strong', '--mila-menu-bg', '--mila-ctx-divider'],
     galleryPreview: (
       <div className="mila-color-grid gallery-color-grid">
         {ITEM_ACCENT_PRESETS.slice(0, 5).map(preset => (
@@ -536,7 +551,7 @@ export default function CheckboxExample() {
       </div>
     ),
     Demo: ColorPickerDemo,
-    usageCode: `<ColorPicker\n  mode="fill"\n  value={color}\n  onChange={setColor}\n  suggestedColors={['#e8f5e9', '#fff3e0']}\n/>`,
+    usageCode: `<ColorPicker\n  mode="fill"\n  value={color}\n  onChange={setColor}\n  suggestedColors={['#e8f5e9', '#fff3e0']}\n/>\n<TextMarkPalette textColor={textColor} highlight={highlight} onTextColor={setTextColor} onHighlight={setHighlight} />`,
     code: `import { useState } from 'react';
 import { Button, ColorPicker } from '@the-board-foundation/milaboard-design/react';
 
@@ -565,15 +580,70 @@ export default function ColorPickerExample() {
     </div>
   );
 }`,
-    usage: 'Uses Milaboard item accent presets by default. Switch mode between "fill" for full swatch backgrounds and "accent" for top card strips.',
-    accessibility: 'Groups swatches in role="group" with aria-pressed states and text labels for every swatch.',
+    usage: 'Use ColorPicker for card backgrounds or accent strips, and TextMarkPalette for rich-text foreground and highlight colors with shared rectangular swatches.',
+    accessibility: 'All color and text-mark swatches expose aria-pressed states and text labels inside role="group" containers.',
+    examples: [
+      {
+        id: 'text-and-highlight',
+        title: 'Text color and highlight palette',
+        description: 'Pick foreground ink and background highlight colors for rich-text notes.',
+        Demo: TextMarkPaletteDemo,
+        code: `import { useState } from 'react';
+import { TextMarkPalette } from '@the-board-foundation/milaboard-design/react';
+
+export default function TextHighlightPaletteExample() {
+  const [textColor, setTextColor] = useState<string | null>('blue');
+  const [highlight, setHighlight] = useState<string | null>('yellow');
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <TextMarkPalette
+        textColor={textColor}
+        highlight={highlight}
+        onTextColor={setTextColor}
+        onHighlight={setHighlight}
+      />
+      <span className="mila-hint">
+        Text: {textColor ?? 'default'}, Highlight: {highlight ?? 'none'}
+      </span>
+    </div>
+  );
+}`,
+      },
+      {
+        id: 'table-cell-marks',
+        title: 'Table cell marks',
+        description: 'Use variant="table" for compact lettered tiles inside table menus.',
+        Demo: TextMarkTableDemo,
+        code: `import { useState } from 'react';
+import { TextMarkPalette } from '@the-board-foundation/milaboard-design/react';
+
+export default function TableCellMarksExample() {
+  const [textColor, setTextColor] = useState<string | null>('orange');
+  const [highlight, setHighlight] = useState<string | null>('blue');
+
+  return (
+    <TextMarkPalette
+      variant="table"
+      textColor={textColor}
+      highlight={highlight}
+      onTextColor={setTextColor}
+      onHighlight={setHighlight}
+    />
+  );
+}`,
+      },
+    ],
     props: [
       { name: 'value', type: 'string | null', description: 'Selected hex color, "transparent", or null.' },
-      { name: 'mode', type: `'fill' | 'accent'`, defaultValue: `'fill'`, description: 'Draws full swatch fills or top accent bars.' },
+      { name: 'mode', type: `'fill' | 'accent'`, defaultValue: `'fill'`, description: 'Draws full swatch fills or top accent bars in ColorPicker.' },
       { name: 'presets', type: 'readonly ColorPreset[]', defaultValue: 'ITEM_ACCENT_PRESETS', description: 'Preset color swatches.' },
       { name: 'suggestedColors', type: 'readonly string[]', defaultValue: '[]', description: 'Optional second row of up to 5 board colors.' },
       { name: 'allowTransparent', type: 'boolean', defaultValue: 'false', description: 'Adds a transparent swatch in fill mode.' },
-      { name: 'onChange', type: '(value: string | null) => void', description: 'Called when a color is selected.' },
+      { name: 'onChange', type: '(value: string | null) => void', description: 'Called when a ColorPicker color is selected.' },
+      { name: 'textColor', type: 'string | null', defaultValue: 'null', description: 'Selected text color key in TextMarkPalette.' },
+      { name: 'highlight', type: 'string | null', defaultValue: 'null', description: 'Selected highlight color key in TextMarkPalette.' },
+      { name: 'variant', type: `'note' | 'table'`, defaultValue: `'note'`, description: 'Standard swatches or compact lettered tiles in TextMarkPalette.' },
     ],
   },
   {
@@ -587,7 +657,7 @@ export default function ColorPickerExample() {
     tokens: ['--mila-edge', '--mila-success'],
     galleryPreview: (
       <div className="mila-copy-field gallery-copy">
-        <span className="mila-input">milaboard.org/publish</span>
+        <span className="mila-input"><span className="gallery-ellipsis">milaboard.org/publish</span></span>
         <span className="mila-btn mila-copy-btn">Copy</span>
       </div>
     ),
@@ -670,10 +740,29 @@ export default function DropzoneExample() {
     cssClasses: ['.mila-emoji-picker', '.mila-emoji-sidebar', '.mila-emoji-grid', '.mila-emoji-btn'],
     tokens: ['--mila-menu-bg', '--mila-menu-hover', '--mila-accent'],
     galleryPreview: (
-      <div className="mila-emoji-grid gallery-emoji-grid">
-        {['😀', '👍', '💡', '🎨', '⚠️', '✅', '🚀', '🎯'].map(emoji => (
-          <span key={emoji} className="mila-emoji-btn" style={{ height: 28, fontSize: 16 }}>{emoji}</span>
-        ))}
+      <div className="gallery-emoji-shell">
+        <span className="mila-input gallery-emoji-bar">Search emojis...</span>
+        <div className="gallery-emoji-body">
+          <div className="gallery-emoji-tabs">
+            <span data-active="true">Smileys</span>
+            <span>Objects</span>
+            <span>Symbols</span>
+          </div>
+          <div className="gallery-emoji-grid">
+            {['😀', '😁', '😂', '🎨', '🚀', '👍', '💡', '✅', '⚠️', '🎯'].map(emoji => (
+              <span
+                key={emoji}
+                className="mila-emoji-btn"
+                aria-pressed={emoji === '🎨' ? 'true' : undefined}
+              >
+                {emoji}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="gallery-emoji-tones">
+          <span>✋</span><span>✋🏻</span><span>✋🏽</span><span>✋🏿</span>
+        </div>
       </div>
     ),
     Demo: EmojiPickerDemo,
@@ -965,79 +1054,6 @@ export default function SwitchVariantsExample() {
       { name: 'size', type: `'sm' | 'md'`, defaultValue: `'md'`, description: 'Track and knob dimensions.' },
       { name: 'variant', type: `'accent' | 'success'`, defaultValue: `'accent'`, description: 'Active track color.' },
       { name: 'onCheckedChange', type: '(checked: boolean) => void', description: 'Called when toggled.' },
-    ],
-  },
-  {
-    slug: 'text-mark-palette',
-    name: 'Text mark palette',
-    category: 'Inputs & Controls',
-    description: 'Pick text foreground colors and highlight fills.',
-    keywords: ['text', 'highlight', 'formatting', 'palette'],
-    exports: ['TextMarkPalette', 'NOTE_TEXT_COLORS', 'NOTE_HIGHLIGHT_COLORS'],
-    cssClasses: ['.mila-text-mark-palette', '.mila-text-mark-grid', '.mila-text-mark-swatch'],
-    tokens: ['--mila-menu-bg', '--mila-ctx-divider', '--mila-outline-strong'],
-    galleryPreview: (
-      <div className="mila-text-mark-grid" style={{ width: 170 }}>
-        {['#4ebafd', '#4eb85a', '#ff8d22', '#f52929', '#ffce26', '#ffa4de'].map(hex => (
-          <span key={hex} className="mila-text-mark-swatch" style={{ backgroundColor: hex }} />
-        ))}
-      </div>
-    ),
-    Demo: TextMarkPaletteDemo,
-    usageCode: `<TextMarkPalette textColor={textColor} highlight={highlight} onTextColor={setTextColor} onHighlight={setHighlight} />`,
-    code: `import { useState } from 'react';
-import { TextMarkPalette } from '@the-board-foundation/milaboard-design/react';
-
-export default function TextMarkPaletteExample() {
-  const [textColor, setTextColor] = useState<string | null>('blue');
-  const [highlight, setHighlight] = useState<string | null>('yellow');
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <TextMarkPalette
-        textColor={textColor}
-        highlight={highlight}
-        onTextColor={setTextColor}
-        onHighlight={setHighlight}
-      />
-      <span className="mila-hint">
-        Text: {textColor ?? 'default'}, Highlight: {highlight ?? 'none'}
-      </span>
-    </div>
-  );
-}`,
-    usage: 'Use variant="note" inside rich text formatting popovers and variant="table" for compact lettered table cell swatches.',
-    accessibility: 'Each swatch exposes aria-pressed and a color label inside a labeled group.',
-    examples: [
-      {
-        id: 'table-variant',
-        title: 'Table cell variant',
-        Demo: TextMarkTableDemo,
-        code: `import { useState } from 'react';
-import { TextMarkPalette } from '@the-board-foundation/milaboard-design/react';
-
-export default function TextMarkTableExample() {
-  const [textColor, setTextColor] = useState<string | null>('orange');
-  const [highlight, setHighlight] = useState<string | null>('blue');
-
-  return (
-    <TextMarkPalette
-      variant="table"
-      textColor={textColor}
-      highlight={highlight}
-      onTextColor={setTextColor}
-      onHighlight={setHighlight}
-    />
-  );
-}`,
-      },
-    ],
-    props: [
-      { name: 'textColor', type: 'string | null', defaultValue: 'null', description: 'Selected text color key or null for default.' },
-      { name: 'highlight', type: 'string | null', defaultValue: 'null', description: 'Selected highlight color key or null for none.' },
-      { name: 'variant', type: `'note' | 'table'`, defaultValue: `'note'`, description: 'Round swatches or compact lettered tiles.' },
-      { name: 'onTextColor', type: '(value: string | null) => void', description: 'Called when a text color is chosen.' },
-      { name: 'onHighlight', type: '(value: string | null) => void', description: 'Called when a highlight color is chosen.' },
     ],
   },
   {

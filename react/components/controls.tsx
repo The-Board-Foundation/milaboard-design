@@ -832,17 +832,22 @@ export function TextMarkPalette({
               aria-pressed={active}
               className={`mila-text-mark-swatch ${isTable ? 'mila-text-mark-swatch-table' : ''}`.trim()}
               style={{
-                backgroundColor: isTable ? 'transparent' : (color || 'transparent'),
+                backgroundColor: isTable ? 'transparent' : (color || 'var(--mila-surface)'),
                 color: isTable ? (color || 'var(--mila-text-primary)') : 'var(--mila-text-primary)',
               }}
               onClick={() => onTextColor?.(value)}
             >
-              {isTable && <span aria-hidden="true">A</span>}
+              {isTable ? (
+                <span aria-hidden="true">A</span>
+              ) : (
+                color === null && <span aria-hidden="true" className="mila-color-swatch-slash" />
+              )}
             </button>
           );
         })}
       </div>
 
+      <div className="mila-color-divider" />
       <div className="mila-text-mark-heading">Highlight</div>
       <div className="mila-text-mark-grid" role="group" aria-label="Highlight">
         {highlightEntries.map(([name, color]) => {
@@ -857,12 +862,16 @@ export function TextMarkPalette({
               aria-pressed={active}
               className={`mila-text-mark-swatch ${isTable ? 'mila-text-mark-swatch-table' : ''}`.trim()}
               style={{
-                backgroundColor: color || 'transparent',
+                backgroundColor: color || 'var(--mila-surface)',
                 color: isTable ? (name === 'darkgrey' ? '#ffffff' : '#323b4a') : 'var(--mila-text-primary)',
               }}
               onClick={() => onHighlight?.(value)}
             >
-              {isTable && <span aria-hidden="true">A</span>}
+              {isTable ? (
+                <span aria-hidden="true">A</span>
+              ) : (
+                color === null && <span aria-hidden="true" className="mila-color-swatch-slash" />
+              )}
             </button>
           );
         })}

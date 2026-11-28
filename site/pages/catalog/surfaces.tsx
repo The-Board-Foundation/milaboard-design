@@ -77,28 +77,44 @@ function CardDemo() {
   );
 }
 
+function ThemeWireframe({ mode }: { mode: 'light' | 'dark' | 'system' }) {
+  if (mode === 'system') {
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', width: '100%', height: 64, borderRadius: 4, overflow: 'hidden', border: '1px solid var(--mila-divider)' }}>
+        <div style={{ background: '#ffffff', padding: 6, display: 'grid', gap: 4, alignContent: 'start' }}>
+          <div style={{ width: '75%', height: 6, borderRadius: 2, background: '#f4511c' }} />
+          <div style={{ width: '90%', height: 5, borderRadius: 2, background: '#cfd4da' }} />
+          <div style={{ width: '65%', height: 5, borderRadius: 2, background: '#e2e5e9' }} />
+        </div>
+        <div style={{ background: '#2c2c2c', padding: 6, display: 'grid', gap: 4, alignContent: 'start' }}>
+          <div style={{ width: '75%', height: 6, borderRadius: 2, background: '#fb7051' }} />
+          <div style={{ width: '90%', height: 5, borderRadius: 2, background: '#6b6b6b' }} />
+          <div style={{ width: '65%', height: 5, borderRadius: 2, background: '#4a4a4a' }} />
+        </div>
+      </div>
+    );
+  }
+  const isDark = mode === 'dark';
+  return (
+    <div style={{ width: '100%', height: 64, borderRadius: 4, padding: 8, background: isDark ? '#2c2c2c' : '#ffffff', border: '1px solid var(--mila-divider)', display: 'grid', gap: 5, alignContent: 'start' }}>
+      <div style={{ width: '48%', height: 6, borderRadius: 2, background: isDark ? '#fb7051' : '#f4511c' }} />
+      <div style={{ width: '88%', height: 6, borderRadius: 2, background: isDark ? '#6b6b6b' : '#cfd4da' }} />
+      <div style={{ width: '68%', height: 6, borderRadius: 2, background: isDark ? '#4a4a4a' : '#e2e5e9' }} />
+    </div>
+  );
+}
+
 function ChoiceCardDemo() {
-  const [size, setSize] = useState('medium');
+  const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('light');
   return (
     <div className="demo-row-wrap">
-      {[
-        { id: 'small', label: 'Small', fontSize: 12 },
-        { id: 'medium', label: 'Medium', fontSize: 14 },
-        { id: 'large', label: 'Large', fontSize: 16 },
-      ].map(option => (
+      {(['light', 'dark', 'system'] as const).map(option => (
         <ChoiceCard
-          key={option.id}
-          selected={size === option.id}
-          label={option.label}
-          onClick={() => setSize(option.id)}
-          preview={
-            <div>
-              <div style={{ fontFamily: 'var(--mila-font-serif)', fontWeight: 700, fontSize: option.fontSize }}>
-                Dieter Rams
-              </div>
-              <div className="mila-hint" style={{ marginTop: 4 }}>Good design is useful.</div>
-            </div>
-          }
+          key={option}
+          selected={theme === option}
+          label={option[0].toUpperCase() + option.slice(1)}
+          onClick={() => setTheme(option)}
+          preview={<ThemeWireframe mode={option} />}
         />
       ))}
     </div>
@@ -477,42 +493,43 @@ export default function CardExample() {
     cssClasses: ['.mila-choice-card', '.mila-choice-card-preview', '.mila-choice-card-check'],
     tokens: ['--mila-edge', '--mila-outline-strong', '--mila-success'],
     galleryPreview: (
-      <div className="mila-choice-card" style={{ width: 140 }}>
-        <span className="mila-choice-card-preview" style={{ width: 140, height: 82 }}>
-          <span style={{ fontFamily: 'var(--mila-font-serif)', fontWeight: 700, fontSize: 14 }}>Dieter Rams</span>
+      <div className="mila-choice-card" style={{ width: 148 }}>
+        <span className="mila-choice-card-preview" style={{ width: 148, height: 84, padding: 10 }}>
+          <div style={{ width: '100%', height: '100%', borderRadius: 4, padding: 8, background: '#ffffff', border: '1px solid var(--mila-divider)', display: 'grid', gap: 5, alignContent: 'center' }}>
+            <div style={{ width: '48%', height: 6, borderRadius: 2, background: '#f4511c' }} />
+            <div style={{ width: '84%', height: 5, borderRadius: 2, background: '#cfd4da' }} />
+            <div style={{ width: '64%', height: 5, borderRadius: 2, background: '#e2e5e9' }} />
+          </div>
           <span className="mila-choice-card-check">✓</span>
         </span>
-        <span className="mila-choice-card-label" style={{ fontSize: 12 }}>Medium</span>
+        <span className="mila-choice-card-label" style={{ fontSize: 12 }}>Light</span>
       </div>
     ),
     Demo: ChoiceCardDemo,
-    usageCode: `<ChoiceCard\n  selected={size === 'medium'}\n  label="Medium"\n  onClick={() => setSize('medium')}\n  preview={<span>Preview</span>}\n/>`,
+    usageCode: `<ChoiceCard\n  selected={theme === 'light'}\n  label="Light"\n  onClick={() => setTheme('light')}\n  preview={<span>Light theme preview</span>}\n/>`,
     code: `import { useState } from 'react';
 import { ChoiceCard } from '@the-board-foundation/milaboard-design/react';
 
-const OPTIONS = [
-  { id: 'small', label: 'Small', fontSize: 12 },
-  { id: 'medium', label: 'Medium', fontSize: 14 },
-  { id: 'large', label: 'Large', fontSize: 16 },
-];
+const THEMES = [
+  { id: 'light', label: 'Light', bg: '#ffffff', line: '#cfd4da' },
+  { id: 'dark', label: 'Dark', bg: '#2c2c2c', line: '#6b6b6b' },
+] as const;
 
 export default function ChoiceCardExample() {
-  const [size, setSize] = useState('medium');
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-      {OPTIONS.map((option) => (
+      {THEMES.map((option) => (
         <ChoiceCard
           key={option.id}
-          selected={size === option.id}
+          selected={theme === option.id}
           label={option.label}
-          onClick={() => setSize(option.id)}
+          onClick={() => setTheme(option.id)}
           preview={
-            <div>
-              <div style={{ fontFamily: 'var(--mila-font-serif)', fontWeight: 700, fontSize: option.fontSize }}>
-                Dieter Rams
-              </div>
-              <div className="mila-hint" style={{ marginTop: 4 }}>Good design is useful.</div>
+            <div style={{ width: '100%', height: 64, borderRadius: 4, padding: 8, background: option.bg, border: '1px solid var(--mila-divider)', display: 'grid', gap: 5 }}>
+              <div style={{ width: '50%', height: 6, borderRadius: 2, background: 'var(--mila-accent)' }} />
+              <div style={{ width: '85%', height: 6, borderRadius: 2, background: option.line }} />
             </div>
           }
         />
@@ -520,7 +537,7 @@ export default function ChoiceCardExample() {
     </div>
   );
 }`,
-    usage: 'Use ChoiceCard for visual settings like theme mode or interface scale.',
+    usage: 'Use ChoiceCard for visual settings like theme mode or layout density.',
     accessibility: 'Uses a native button element with aria-pressed state.',
     props: [
       { name: 'label', type: 'ReactNode', description: 'Primary label shown below the preview.' },
@@ -540,7 +557,17 @@ export default function ChoiceCardExample() {
     tokens: ['--mila-duration-fast'],
     galleryPreview: (
       <div className="mila-panel mila-panel-elevated gallery-collapsible">
-        <div className="mila-header" style={{ padding: '8px 10px' }}>Require password</div>
+        <div className="mila-header gallery-collapsible-header">
+          <span>Require password</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <span className="mila-switch-track mila-switch-sm" data-checked="true" data-variant="success">
+              <span className="mila-switch-knob" />
+            </span>
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 10l4-4 4 4" />
+            </svg>
+          </span>
+        </div>
         <div className="mila-section" style={{ padding: '8px 10px' }}>
           <span className="mila-input gallery-input">Enter password</span>
         </div>
@@ -763,9 +790,16 @@ export default function RowExample() {
     cssClasses: ['.mila-canvas-scrollbar', '.mila-canvas-scrollbar-x', '.mila-canvas-scrollbar-y', '.mila-canvas-scrollbar-thumb'],
     tokens: ['--mila-scrollbar-track', '--mila-scrollbar-thumb'],
     galleryPreview: (
-      <div className="demo-scrollbar-preview">
-        <div className="mila-canvas-scrollbar mila-canvas-scrollbar-x" style={{ position: 'relative', right: 0 }}>
-          <div className="mila-canvas-scrollbar-thumb" style={{ width: '48%', transform: 'translateX(32px)' }} />
+      <div className="gallery-scrollbar-stage">
+        <div className="gallery-scrollbar-cards">
+          <div className="gallery-scrollbar-card" />
+          <div className="gallery-scrollbar-card" />
+        </div>
+        <div className="mila-canvas-scrollbar mila-canvas-scrollbar-x">
+          <div className="mila-canvas-scrollbar-thumb" style={{ width: '48%', height: 8, transform: 'translateX(28px)' }} />
+        </div>
+        <div className="mila-canvas-scrollbar mila-canvas-scrollbar-y">
+          <div className="mila-canvas-scrollbar-thumb" style={{ width: 8, height: '46%', transform: 'translateY(14px)' }} />
         </div>
       </div>
     ),
@@ -1056,9 +1090,32 @@ export default function ToolbarExample() {
     cssClasses: ['.mila-topbar', '.mila-topbar-bordered', '.mila-topbar-btn', '.mila-topbar-badge'],
     tokens: ['--mila-surface', '--mila-divider', '--mila-accent'],
     galleryPreview: (
-      <div className="mila-topbar mila-topbar-bordered" style={{ width: 220, height: 36, borderRadius: 6 }}>
-        <span style={{ fontSize: 12, fontWeight: 600 }}>Home / Design</span>
-        <span className="mila-topbar-btn" style={{ width: 26, height: 26 }}>🔔<span className="mila-topbar-badge">3</span></span>
+      <div className="gallery-topbar-frame">
+        <div className="mila-topbar mila-topbar-bordered" style={{ height: 36, padding: '0 10px' }}>
+          <div className="mila-topbar-left" style={{ gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--mila-text-heading)' }}>
+            <span className="mila-board-tile mila-board-tile-sm" style={{ background: '#5882f8' }} />
+            <span className="gallery-ellipsis">Home / Design</span>
+          </div>
+          <div className="mila-topbar-right">
+            <span className="mila-topbar-btn" style={{ minWidth: 26, height: 26, padding: 0 }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+            </span>
+            <span className="mila-topbar-btn" style={{ minWidth: 26, height: 26, padding: 0 }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span className="mila-topbar-badge">3</span>
+            </span>
+          </div>
+        </div>
+        <div className="gallery-topbar-canvas">
+          <div className="gallery-scrollbar-card" style={{ height: 34 }} />
+          <div className="gallery-scrollbar-card" style={{ height: 34 }} />
+        </div>
       </div>
     ),
     Demo: TopBarDemo,
@@ -1085,9 +1142,17 @@ export default function TopBarExample() {
         left={<Breadcrumb items={CRUMBS} />}
         right={
           <>
-            <TopBarButton ariaLabel="Search">🔍</TopBarButton>
+            <TopBarButton ariaLabel="Search">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+            </TopBarButton>
             <TopBarButton ariaLabel="Notifications" badgeCount={count} onClick={() => setCount(0)}>
-              🔔
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
             </TopBarButton>
           </>
         }

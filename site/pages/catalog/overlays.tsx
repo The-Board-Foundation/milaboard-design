@@ -63,10 +63,14 @@ function AccountMenuDemo() {
   );
 }
 
+const SAMPLE_AVATAR_SRC =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='20' fill='%235882f8'/><circle cx='20' cy='15' r='6.5' fill='%23ffffff'/><path d='M9 34c1.6-6.2 5.8-9.5 11-9.5s9.4 3.3 11 9.5' fill='%23ffffff'/></svg>";
+
 function AvatarDemo() {
   return (
     <div className="demo-row-wrap">
-      <Avatar size="sm" name="Ava Lin" />
+      <Avatar size="sm" name="Ava Lin" src={SAMPLE_AVATAR_SRC} />
+      <Avatar size="md" name="Ava Lin" src={SAMPLE_AVATAR_SRC} />
       <Avatar size="md" name="Marcus Reed" />
       <Avatar size="lg" emoji="🎨" color="var(--mila-tool-blue)" name="Palette" />
       <Avatar size="xl" name="Studio Team" color="var(--mila-tool-green)" />
@@ -536,19 +540,22 @@ export default function AccountMenuExample() {
     tokens: ['--mila-tool-blue', '--mila-tool-pink', '--mila-tool-green'],
     galleryPreview: (
       <div className="demo-row-wrap">
-        <span className="mila-avatar mila-avatar-sm" style={{ background: 'var(--mila-tool-blue)' }}>AL</span>
-        <span className="mila-avatar mila-avatar-md" style={{ background: 'var(--mila-tool-pink)' }}>MR</span>
-        <span className="mila-avatar mila-avatar-lg" style={{ background: 'var(--mila-tool-green)' }}>ST</span>
+        <span className="mila-avatar mila-avatar-md"><img src={SAMPLE_AVATAR_SRC} alt="" /></span>
+        <span className="mila-avatar mila-avatar-md" style={{ background: 'var(--mila-tool-pink)' }}><span className="mila-avatar-initials">MR</span></span>
+        <span className="mila-avatar mila-avatar-lg" style={{ background: 'var(--mila-tool-green)' }}><span className="mila-avatar-initials">ST</span></span>
       </div>
     ),
     Demo: AvatarDemo,
-    usageCode: `<Avatar name="Ava Lin" size="md" />\n<Avatar name="Studio Team" color="var(--mila-tool-green)" size="lg" />`,
+    usageCode: `<Avatar name="Ava Lin" src={avatarUrl} size="md" />\n<Avatar name="Studio Team" color="var(--mila-tool-green)" size="lg" />`,
     code: `import { Avatar } from '@the-board-foundation/milaboard-design/react';
+
+const AVATAR_SRC =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='20' fill='%235882f8'/><circle cx='20' cy='15' r='6.5' fill='%23ffffff'/><path d='M9 34c1.6-6.2 5.8-9.5 11-9.5s9.4 3.3 11 9.5' fill='%23ffffff'/></svg>";
 
 export default function AvatarExample() {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-      <Avatar size="sm" name="Ava Lin" />
+      <Avatar size="sm" name="Ava Lin" src={AVATAR_SRC} />
       <Avatar size="md" name="Marcus Reed" />
       <Avatar size="lg" emoji="🎨" color="var(--mila-tool-blue)" name="Palette" />
       <Avatar size="xl" name="Studio Team" color="var(--mila-tool-green)" />
@@ -883,9 +890,25 @@ export default function KbdExample() {
     cssClasses: ['.mila-media-viewer', '.mila-media-stage', '.mila-media-toolbar', '.mila-media-nav'],
     tokens: ['--mila-z-modal', '--mila-accent'],
     galleryPreview: (
-      <div className="mila-media-viewer mila-media-viewer-inline" style={{ width: 200, minHeight: 112 }}>
-        <div className="mila-media-stage" style={{ padding: 12 }}>
-          <div style={{ width: 96, height: 52, borderRadius: 4, background: '#5882f8' }} />
+      <div className="mila-media-viewer mila-media-viewer-inline gallery-media-viewer">
+        <span className="mila-media-close">×</span>
+        <div className="mila-media-stage">
+          <svg viewBox="0 0 180 80" width="144" height="64" aria-hidden="true">
+            <rect width="180" height="80" rx="4" fill="#3a424d" />
+            <rect x="14" y="14" width="66" height="52" rx="3" fill="#ffffff" />
+            <rect x="20" y="20" width="32" height="6" rx="2" fill="#f4511c" />
+            <rect x="20" y="32" width="52" height="5" rx="2" fill="#cfd4da" />
+            <rect x="20" y="42" width="42" height="5" rx="2" fill="#e2e5e9" />
+            <rect x="92" y="14" width="74" height="24" rx="3" fill="#ffffff" />
+            <rect x="92" y="44" width="74" height="22" rx="3" fill="#5882f8" />
+          </svg>
+        </div>
+        <div className="mila-media-toolbar">
+          <span>Board layout</span>
+          <span className="mila-media-nav">
+            <span className="mila-media-nav-btn">‹</span>
+            <span className="mila-media-nav-btn">›</span>
+          </span>
         </div>
       </div>
     ),
@@ -951,9 +974,20 @@ export default function MediaViewerExample() {
     cssClasses: ['.mila-modal-backdrop', '.mila-modal', '.mila-modal-header', '.mila-modal-body', '.mila-modal-footer'],
     tokens: ['--mila-scrim', '--mila-surface', '--mila-shadow-modal'],
     galleryPreview: (
-      <div className="mila-panel mila-panel-elevated gallery-modal">
-        <div className="mila-modal-header" style={{ padding: '8px 12px' }}><span className="mila-title">Delete board</span></div>
-        <div className="mila-section" style={{ padding: '8px 12px' }}><span className="mila-hint">Confirm action.</span></div>
+      <div className="gallery-modal-scrim">
+        <div className="mila-panel gallery-modal">
+          <div className="mila-modal-header" style={{ padding: '7px 10px' }}>
+            <span className="mila-title" style={{ fontSize: 12 }}>Delete board</span>
+            <span style={{ fontSize: 13, color: 'var(--mila-text-muted)', lineHeight: 1 }}>×</span>
+          </div>
+          <div className="mila-section" style={{ padding: '8px 10px' }}>
+            <span className="mila-hint">Move this board to Trash?</span>
+          </div>
+          <div className="mila-modal-footer" style={{ padding: '6px 10px', gap: 6 }}>
+            <span className="mila-btn mila-btn-secondary mila-btn-sm">Cancel</span>
+            <span className="mila-btn mila-btn-danger mila-btn-sm">Delete</span>
+          </div>
+        </div>
       </div>
     ),
     Demo: ModalDemo,
@@ -990,11 +1024,12 @@ export default function ModalExample() {
     </>
   );
 }`,
-    usage: 'Pass a render function to trigger exit animations via requestClose from inner buttons.',
+    usage: 'Dims the viewport behind the dialog with --mila-scrim by default (dimBackdrop) and elevates the dialog with --mila-shadow-modal. Pass a render function to trigger exit animations via requestClose from inner buttons.',
     accessibility: 'Traps Tab focus inside visible controls, restores prior focus on close, and closes on Escape unless closeOnEscape is false.',
     props: [
       { name: 'open', type: 'boolean', description: 'Controls dialog visibility.' },
       { name: 'size', type: `'sm' | 'md' | 'lg'`, defaultValue: `'md'`, description: 'Maximum dialog width (420px, 560px, or 820px).' },
+      { name: 'dimBackdrop', type: 'boolean', defaultValue: 'true', description: 'Applies a dimmed backdrop scrim behind the dialog.' },
       { name: 'layer', type: `'modal' | 'popover' | 'menu'`, defaultValue: `'modal'`, description: 'Stacking z-index token.' },
       { name: 'onClose', type: '() => void', description: 'Called when dialog closes.' },
     ],
@@ -1118,17 +1153,34 @@ export default function ProgressExample() {
     slug: 'search-palette',
     name: 'Search palette',
     category: 'Overlays & Menus',
-    description: 'Search boards and items with keyboard navigation.',
+    description: 'Find boards and cards quickly with keyboard navigation.',
     keywords: ['command', 'find', 'filter', 'combobox'],
     exports: ['SearchPalette'],
     cssClasses: ['.mila-search-palette', '.mila-search-results', '.mila-search-group-btn', '.mila-search-match-btn'],
     tokens: ['--mila-menu-bg', '--mila-row-hover', '--mila-surface-raised'],
     galleryPreview: (
       <div className="mila-search-palette gallery-search">
-        <div className="mila-search-header" style={{ padding: 8 }}>
-          <span className="mila-input" style={{ fontSize: 11, padding: '4px 8px', height: 28 }}>Search all boards</span>
+        <div className="mila-search-header" style={{ padding: 7 }}>
+          <div className="mila-input gallery-search-input">
+            <span className="gallery-ellipsis">Search boards &amp; cards...</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="M21 21l-4.35-4.35" />
+            </svg>
+          </div>
         </div>
-        <div className="mila-search-status" style={{ minHeight: 22, padding: '0 8px' }}>Recently viewed</div>
+        <div className="mila-search-status" style={{ minHeight: 20, padding: '0 8px', fontSize: 10 }}>2 boards matched</div>
+        <div className="gallery-search-list">
+          <div className="gallery-search-row">
+            <span className="mila-board-tile mila-board-tile-sm" style={{ background: '#5882f8' }} />
+            <span>Product Roadmap</span>
+          </div>
+          <div className="gallery-search-match">Q4 Launch Plan</div>
+          <div className="gallery-search-row">
+            <span className="mila-board-tile mila-board-tile-sm" style={{ background: '#f4511c' }} />
+            <span>Brand Guidelines</span>
+          </div>
+        </div>
       </div>
     ),
     Demo: SearchPaletteDemo,
@@ -1200,9 +1252,14 @@ export default function SearchPaletteExample() {
     cssClasses: ['.mila-spinner', '.mila-spinner-sm', '.mila-spinner-md', '.mila-spinner-lg'],
     galleryPreview: (
       <div className="demo-row-wrap">
-        <span className="mila-spinner mila-spinner-sm" />
-        <span className="mila-spinner mila-spinner-md" />
-        <span className="mila-spinner mila-spinner-lg" />
+        {(['sm', 'md', 'lg'] as const).map(sz => (
+          <span key={sz} className={`mila-spinner mila-spinner-${sz}`}>
+            <svg className="mila-spinner-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <circle className="mila-spinner-track" cx="12" cy="12" r="9.5" />
+              <circle className="mila-spinner-arc" cx="12" cy="12" r="9.5" />
+            </svg>
+          </span>
+        ))}
       </div>
     ),
     Demo: SpinnerDemo,

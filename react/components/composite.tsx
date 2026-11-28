@@ -63,8 +63,10 @@ export function Avatar({
     >
       {showImage ? (
         <img src={src!} alt="" onError={() => setFailedSrc(src!)} />
+      ) : emoji ? (
+        <span aria-hidden="true" className="mila-avatar-emoji">{emoji}</span>
       ) : (
-        <span aria-hidden="true">{emoji || getInitials(name, email)}</span>
+        <span aria-hidden="true" className="mila-avatar-initials">{getInitials(name, email)}</span>
       )}
     </div>
   );

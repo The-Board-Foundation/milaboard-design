@@ -39,7 +39,6 @@ export const componentSlugs = [
   'spinner',
   'switch',
   'tabs',
-  'text-mark-palette',
   'textarea',
   'toast',
   'toolbar',

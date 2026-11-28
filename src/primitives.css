@@ -1047,7 +1047,24 @@ button.mila-chip:hover {
   color: var(--mila-white);
   font-weight: 600;
   line-height: 1;
+  text-align: center;
   user-select: none;
+}
+
+.mila-avatar-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  transform: translateY(0.03em);
+}
+
+.mila-avatar-emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
 .mila-avatar-sm {
@@ -1125,12 +1142,42 @@ button.mila-chip:hover {
 }
 
 .mila-spinner {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  color: inherit;
+}
+
+.mila-spinner:empty {
   border-radius: var(--mila-radius-pill);
   border: 2px solid color-mix(in srgb, currentColor 24%, transparent);
   border-top-color: currentColor;
   animation: mila-spin 700ms linear infinite;
+}
+
+.mila-spinner-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: mila-spin 1.15s linear infinite;
+}
+
+.mila-spinner-track {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  opacity: 0.2;
+}
+
+.mila-spinner-arc {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 44 60;
+  stroke-dashoffset: 0;
+  animation: mila-spin-arc 1.35s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
 .mila-spinner-sm {
@@ -1146,12 +1193,35 @@ button.mila-chip:hover {
 .mila-spinner-lg {
   width: 24px;
   height: 24px;
+}
+
+.mila-spinner-lg:empty {
   border-width: 2.5px;
+}
+
+.mila-spinner-lg .mila-spinner-track,
+.mila-spinner-lg .mila-spinner-arc {
+  stroke-width: 2.4;
 }
 
 @keyframes mila-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes mila-spin-arc {
+  0% {
+    stroke-dasharray: 10 60;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 42 60;
+    stroke-dashoffset: -14;
+  }
+  100% {
+    stroke-dasharray: 10 60;
+    stroke-dashoffset: -59.7;
   }
 }
 
@@ -2663,8 +2733,9 @@ button.mila-chip:hover {
 .mila-text-mark-palette {
   display: flex;
   flex-direction: column;
-  width: 216px;
-  padding: 10px 14px 14px;
+  gap: 8px;
+  width: 212px;
+  padding: 12px;
   border: 1px solid var(--mila-menu-border);
   border-radius: var(--mila-radius-lg);
   background: var(--mila-menu-bg);
@@ -2673,10 +2744,10 @@ button.mila-chip:hover {
 }
 
 .mila-text-mark-heading {
-  margin: 6px 0 8px;
+  margin: 0;
   font-size: var(--mila-text-xs);
   font-weight: 600;
-  color: var(--mila-text-heading);
+  color: var(--mila-text-muted);
 }
 
 .mila-text-mark-grid {
@@ -2686,24 +2757,24 @@ button.mila-chip:hover {
 }
 
 .mila-text-mark-swatch {
-  display: inline-flex;
+  position: relative;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 100%;
+  height: 22px;
   padding: 0;
-  border: 1px solid var(--mila-ctx-divider);
-  border-radius: var(--mila-radius-pill);
-  background: transparent;
+  overflow: hidden;
+  border: 1px solid var(--mila-menu-border);
+  border-radius: var(--mila-radius-xs);
+  background: var(--mila-surface);
   font-size: var(--mila-text-xs);
   font-weight: 600;
   cursor: pointer;
 }
 
 .mila-text-mark-swatch-table {
-  width: 22px;
-  height: 18px;
-  border-radius: var(--mila-radius-xs);
+  height: 20px;
 }
 
 .mila-text-mark-swatch[aria-pressed='true'] {
@@ -3008,22 +3079,29 @@ button.mila-color-swatch-card {
 }
 
 .mila-canvas-scrollbar-x {
+  display: flex;
+  align-items: center;
   left: 0;
   right: 12px;
   bottom: 0;
   height: 12px;
+  padding: 0 2px;
 }
 
 .mila-canvas-scrollbar-y {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
   top: 0;
   bottom: 12px;
   right: 0;
   width: 12px;
+  padding: 2px 0;
 }
 
 .mila-canvas-scrollbar-thumb {
-  margin: 2px;
-  border-radius: var(--mila-radius-md);
+  flex-shrink: 0;
+  border-radius: var(--mila-radius-pill);
   background: var(--mila-scrollbar-thumb);
   touch-action: none;
   cursor: grab;
@@ -3095,6 +3173,8 @@ button.mila-color-swatch-card {
   .mila-copy-btn,
   .mila-collapsible,
   .mila-spinner,
+  .mila-spinner-svg,
+  .mila-spinner-arc,
   .mila-progress-bar,
   .mila-progress-indeterminate,
   .mila-upload-queue-floating,
@@ -3111,6 +3191,11 @@ button.mila-color-swatch-card {
   .mila-account-menu-floating {
     animation: none !important;
     transition: none !important;
+  }
+
+  .mila-spinner-arc {
+    stroke-dasharray: 36 60;
+    stroke-dashoffset: 0;
   }
 }
 
