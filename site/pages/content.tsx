@@ -1,70 +1,197 @@
-import { useState, type ReactNode } from 'react';
-import { Badge, Banner, Button, Input, Select, Textarea } from '../../react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { componentCatalog } from './demos';
 
 export const groups = [
   { label: 'Get started', links: [['Introduction', 'docs/introduction/'], ['Installation', 'docs/installation/']] },
   { label: 'Foundations', links: [['Color', 'docs/color/'], ['Typography', 'docs/typography/']] },
-  { label: 'Components', links: [['Button', 'docs/button/'], ['Input', 'docs/input/'], ['Select', 'docs/select/'], ['Textarea', 'docs/textarea/'], ['Badge', 'docs/badge/'], ['Banner', 'docs/banner/'], ['Panel', 'docs/panel/'], ['Tabs', 'docs/tabs/'], ['Segmented control', 'docs/segmented-control/'], ['Row', 'docs/row/'], ['Divider', 'docs/divider/']] },
+  { label: 'Components', links: componentCatalog.map(item => [item.name, `docs/${item.slug}/`] as [string, string]) },
 ];
 
 function Example({ children, code }: { children: ReactNode; code: string }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+  }, []);
+
   async function copyCode() {
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
       setCopyError(false);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1800);
     } catch {
       setCopyError(true);
     }
   }
-  return <div className="example"><div className="example-label">Preview</div><div className="example-preview">{children}</div><div className="example-label code-label"><span>Code</span><button type="button" onClick={copyCode}>{copied ? 'Copied' : 'Copy code'}</button></div>{copyError && <p className="copy-error" role="status">Could not copy. Select the code below to copy it.</p>}<pre><code>{code}</code></pre></div>;
+
+  return (
+    <div className="example">
+      <div className="example-label">Preview</div>
+      <div className="example-preview">{children}</div>
+      <div className="example-label code-label">
+        <span>Code</span>
+        <button type="button" onClick={copyCode}>{copied ? 'Copied' : 'Copy code'}</button>
+      </div>
+      {copyError && <p className="copy-error" role="status">Could not copy. Select the code below to copy it.</p>}
+      <pre><code>{code}</code></pre>
+    </div>
+  );
 }
 
 function Page({ group, title, description, children }: { group: string; title: string; description: string; children: ReactNode }) {
-  return <article><div className="breadcrumbs">Documentation <span>/</span> {group}</div><h1>{title}</h1><p className="page-description">{description}</p>{children}</article>;
+  return (
+    <article>
+      <div className="breadcrumbs">Documentation <span>/</span> {group}</div>
+      <h1>{title}</h1>
+      <p className="page-description">{description}</p>
+      {children}
+    </article>
+  );
 }
-
-const cssComponents = [
-  { name: 'Panel', slug: 'panel', description: 'Group content on a shared surface.', preview: <div className="mila-panel mila-panel-elevated css-panel"><div className="mila-header">Board settings</div><div className="mila-section">Manage this board.</div></div>, code: '<div class="mila-panel mila-panel-elevated">\n  <div class="mila-header">Board settings</div>\n  <div class="mila-section">Manage this board.</div>\n</div>', note: 'Use the panel, header, section, and footer classes to group related content.' },
-  { name: 'Tabs', slug: 'tabs', description: 'Show a set of related views.', preview: <div className="mila-tabs css-tabs"><span className="mila-tab" aria-selected="true">Boards</span><span className="mila-tab">Activity</span></div>, code: '<div class="mila-tabs">\n  <button class="mila-tab" aria-selected="true">Boards</button>\n  <button class="mila-tab" aria-selected="false">Activity</button>\n</div>', note: 'These classes provide styling only. Implement the tab behavior and accessibility semantics for your interface.' },
-  { name: 'Segmented control', slug: 'segmented-control', description: 'Present related choices.', preview: <div className="mila-segmented css-segmented"><span>List</span><span>Grid</span></div>, code: '<div class="mila-segmented">\n  <button data-active="true">List</button>\n  <button>Grid</button>\n</div>', note: 'This class provides styling only. Add the selection behavior and semantics that suit your control.' },
-  { name: 'Row', slug: 'row', description: 'Show an item in a list.', preview: <div className="mila-row css-row"><span className="mila-board-tile css-tile">M</span>My board</div>, code: '<button class="mila-row">\n  <span class="mila-board-tile">M</span>\n  My board\n</button>', note: 'Set a background color on the board tile when using it to identify a board.' },
-  { name: 'Divider', slug: 'divider', description: 'Separate content with a label.', preview: <div className="mila-divider-label css-divider">or</div>, code: '<div class="mila-divider-label">or</div>', note: 'Use a short label to separate related choices.' },
-];
-
-const componentGallery = [
-  { name: 'Button', description: 'Start an action.', preview: <span className="mila-btn mila-btn-primary">Save changes</span> },
-  { name: 'Input', description: 'Enter a single line of text.', preview: <span className="mila-input gallery-input">Board name</span> },
-  { name: 'Select', description: 'Choose an option from a list.', preview: <span className="mila-select gallery-input">Private <span className="gallery-chevron">⌄</span></span> },
-  { name: 'Textarea', description: 'Enter multiple lines of text.', preview: <span className="mila-textarea gallery-input gallery-textarea">Description</span> },
-  { name: 'Badge', description: 'Show a label or status.', preview: <><Badge>Draft</Badge><Badge variant="ok">Active</Badge></> },
-  { name: 'Banner', description: 'Show feedback in context.', preview: <Banner variant="ok">Your changes have been saved.</Banner> },
-  ...cssComponents,
-];
 
 export function Home({ root }: { root: string }) {
   const [query, setQuery] = useState('');
-  const filtered = componentGallery.filter(component => component.name.toLowerCase().includes(query.trim().toLowerCase()));
-  return <div className="home"><div className="home-intro"><span className="eyebrow">MILABOARD DESIGN SYSTEM</span><h1>Milaboard components.</h1><p className="lead">Components and styles for Milaboard apps and browser extensions.</p><div className="intro-links"><a className="primary-link" href={`${root}docs/introduction/`}>Read the docs</a><a href="#components">Explore components</a></div></div><section className="component-gallery" id="components"><div className="gallery-heading"><span className="eyebrow">COMPONENTS</span><h2>Explore the components</h2><p>See how each component looks and learn how to use it.</p></div><label className="gallery-search"><span>Search components</span><input type="search" placeholder="Search components" value={query} onChange={event => setQuery(event.target.value)} /></label>{filtered.length === 0 && <p role="status">No components found.</p>}<div className="gallery-grid">{filtered.map(component => <a className="gallery-card" key={component.name} href={`${root}docs/${component.name.toLowerCase().replace(/ /g, '-')}/`}><div className="gallery-preview" aria-hidden="true">{component.preview}</div><div className="gallery-info"><h3>{component.name}</h3><p>{component.description}</p></div></a>)}</div></section></div>;
+  const normalized = query.trim().toLowerCase();
+  const filtered = componentCatalog.filter((component) => {
+    if (!normalized) return true;
+    return component.name.toLowerCase().includes(normalized)
+      || component.description.toLowerCase().includes(normalized)
+      || component.keywords.some(keyword => keyword.toLowerCase().includes(normalized));
+  });
+
+  return (
+    <div className="home">
+      <div className="home-intro">
+        <span className="eyebrow">MILABOARD DESIGN SYSTEM</span>
+        <h1>Milaboard components.</h1>
+        <p className="lead">Components and styles for Milaboard apps and browser extensions.</p>
+        <div className="intro-links">
+          <a className="primary-link" href={`${root}docs/introduction/`}>Read the docs</a>
+          <a href="#components">Explore components</a>
+        </div>
+      </div>
+
+      <section className="component-gallery" id="components">
+        <div className="gallery-heading">
+          <span className="eyebrow">COMPONENTS</span>
+          <h2>Explore the components</h2>
+          <p>See how each component looks and learn how to use it.</p>
+        </div>
+        <label className="gallery-search">
+          <span>Search components</span>
+          <input
+            type="search"
+            placeholder="Search components"
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+          />
+        </label>
+        {filtered.length === 0 && <p role="status">No components found.</p>}
+        <div className="gallery-grid">
+          {filtered.map(component => (
+            <a className="gallery-card" key={component.slug} href={`${root}docs/${component.slug}/`}>
+              <div className="gallery-preview" aria-hidden="true">{component.galleryPreview}</div>
+              <div className="gallery-info">
+                <h3>{component.name}</h3>
+                <p>{component.description}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
 }
 
 const importStyles = `import '@the-board-foundation/milaboard-design';`;
+
 export function Documentation({ page, root }: { page: string; root: string }) {
-  const cssComponent = cssComponents.find(component => component.slug === page);
-  if (cssComponent) return <Page group="Components" title={cssComponent.name} description={cssComponent.description}><Example code={cssComponent.code}>{cssComponent.preview}</Example><h2>Usage</h2><p>Import the shared stylesheet and use these CSS classes in your markup. There is no React component for this style.</p><pre><code>{importStyles}</code></pre><p>{cssComponent.note}</p></Page>;
+  const component = componentCatalog.find(item => item.slug === page);
+  if (component) {
+    const Demo = component.Demo;
+    return (
+      <Page group="Components" title={component.name} description={component.description}>
+        <Example code={component.code}>
+          <Demo />
+        </Example>
+        <h2>Usage</h2>
+        <pre><code>{`import '@the-board-foundation/milaboard-design';\nimport { ... } from '@the-board-foundation/milaboard-design/react';`}</code></pre>
+        <p>{component.usage}</p>
+        {component.cssNote && <p>{component.cssNote}</p>}
+      </Page>
+    );
+  }
+
   switch (page) {
-    case 'introduction': return <Page group="Get started" title="Introduction" description="A shared design system for Milaboard apps, browser extensions, and companion tools."><h2>What is included</h2><p>Milaboard Design provides CSS tokens, fonts, visual primitives, and React components. Use the CSS on its own or add the React components to an existing app.</p><div className="doc-cards"><a href={`${root}docs/installation/`}><strong>Installation</strong><span>Add the design system to a project.</span></a><a href={`${root}docs/color/`}><strong>Foundations</strong><span>Explore the shared visual language.</span></a><a href={`${root}docs/button/`}><strong>Components</strong><span>Use and adapt the available controls.</span></a></div><h2>Design principles</h2><p>Keep surfaces calm, use clear labels, and reserve the orange accent for the primary action. See the <a href="https://github.com/The-Board-Foundation/milaboard-design/blob/main/docs/guidelines.md">visual guidelines</a> for the full set of rules.</p></Page>;
-    case 'installation': return <Page group="Get started" title="Installation" description="Add the shared styles and components to your project."><h2>Install the package</h2><p>For a sibling repository, add this dependency to your package.json:</p><pre><code>{`"@the-board-foundation/milaboard-design": "file:../milaboard-design"`}</code></pre><p>Build the React entry in the design repository before using it from a React project.</p><pre><code>{`bun install\nbun run build:react`}</code></pre><h2>Import the styles</h2><p>Import the combined stylesheet once in your app entry.</p><pre><code>{importStyles}</code></pre><h2>Use a component</h2><pre><code>{`import { Button } from '@the-board-foundation/milaboard-design/react';\n\n<Button variant="primary">Save changes</Button>`}</code></pre><p>The React entry requires React 18 or 19. The CSS also works without React. For extension and Shadow DOM setup, see the <a href="https://github.com/The-Board-Foundation/milaboard-design/blob/main/docs/usage.md">usage guide</a>.</p></Page>;
-    case 'color': return <Page group="Foundations" title="Color" description="Neutral surfaces and a restrained orange accent give Milaboard its visual language."><h2>Semantic colors</h2><p>Use semantic tokens so surfaces, text, and borders adapt to the active theme.</p><div className="swatches">{[['Page', '--mila-page-bg'], ['Surface', '--mila-surface'], ['Raised', '--mila-surface-raised'], ['Border', '--mila-edge'], ['Accent', '--mila-accent']].map(([label, token]) => <div className="swatch" key={token}><div style={{ background: `var(${token})` }} /><strong>{label}</strong><code>{token}</code></div>)}</div><h2>Theme</h2><p>Tokens follow the system preference by default. Set <code>data-theme="light"</code> or <code>data-theme="dark"</code> on the document root to select a theme.</p><pre><code>{`<html data-theme="dark">`}</code></pre><p>Reserve the accent for one primary action per view and active tab indicators.</p></Page>;
-    case 'typography': return <Page group="Foundations" title="Typography" description="Type styles for clear, compact Milaboard interfaces."><div className="type-sample"><span>Aa</span><div><strong>Inter</strong><p>Controls, labels, lists, and body text.</p></div></div><div className="type-sample serif-sample"><span>Aa</span><div><strong>Georgia</strong><p>Prominent welcome and authentication headings.</p></div></div><h2>Font tokens</h2><pre><code>{`font-family: var(--mila-font-sans);\nfont-family: var(--mila-font-serif);\nfont-family: var(--mila-font-mono);`}</code></pre><p>The package includes Inter and Roboto Mono. Import the shared stylesheet or <code>fonts.css</code> to load them.</p></Page>;
-    case 'button': return <Page group="Components" title="Button" description="A control that starts an action."><Example code={'<Button variant="primary">Save changes</Button>\n<Button>Cancel</Button>\n<Button variant="ghost">More options</Button>'}><Button variant="primary">Save changes</Button><Button>Cancel</Button><Button variant="ghost">More options</Button><Button disabled>Disabled</Button></Example><h2>Usage</h2><pre><code>{`import { Button } from '@the-board-foundation/milaboard-design/react';`}</code></pre><p>Choose <code>primary</code>, <code>secondary</code> (the default), or <code>ghost</code>. Set <code>size="small"</code> for a compact button. Buttons default to <code>type="button"</code>; use <code>type="submit"</code> to submit a form.</p></Page>;
-    case 'input': return <Page group="Components" title="Input" description="A single-line field for entering text or other values."><Example code={'<label className="mila-field" htmlFor="board-name">\n  Board name\n  <Input id="board-name" placeholder="My board" />\n</label>'}><label className="mila-field field-demo" htmlFor="board-name">Board name<Input id="board-name" placeholder="My board" /></label></Example><h2>Usage</h2><pre><code>{`import { Input } from '@the-board-foundation/milaboard-design/react';`}</code></pre><p>Associate every input with a visible label. Native input props and refs are supported.</p></Page>;
-    case 'select': return <Page group="Components" title="Select" description="A native control for choosing one option from a list."><Example code={'<label className="mila-field" htmlFor="visibility">\n  Visibility\n  <Select id="visibility" defaultValue="private">\n    <option value="private">Private</option>\n    <option value="shared">Shared</option>\n  </Select>\n</label>'}><label className="mila-field field-demo" htmlFor="visibility">Visibility<Select id="visibility" defaultValue="private"><option value="private">Private</option><option value="shared">Shared</option></Select></label></Example><h2>Usage</h2><pre><code>{`import { Select } from '@the-board-foundation/milaboard-design/react';`}</code></pre><p>Provide a label and native <code>option</code> elements. Native select props and refs are supported.</p></Page>;
-    case 'textarea': return <Page group="Components" title="Textarea" description="A field for entering multiple lines of text."><Example code={'<label className="mila-field" htmlFor="description">\n  Description\n  <Textarea id="description" rows={3} />\n</label>'}><label className="mila-field field-demo" htmlFor="description">Description<Textarea id="description" rows={3} placeholder="What is this board for?" /></label></Example><h2>Usage</h2><pre><code>{`import { Textarea } from '@the-board-foundation/milaboard-design/react';`}</code></pre><p>Provide a visible label. Native textarea props and refs are supported.</p></Page>;
-    case 'badge': return <Page group="Components" title="Badge" description="A short label that describes an item or its status."><Example code={'<Badge>Draft</Badge>\n<Badge variant="accent">New</Badge>\n<Badge variant="ok">Active</Badge>\n<Badge variant="warn">Pending</Badge>'}><Badge>Draft</Badge><Badge variant="accent">New</Badge><Badge variant="ok">Active</Badge><Badge variant="warn">Pending</Badge></Example><h2>Usage</h2><pre><code>{`import { Badge } from '@the-board-foundation/milaboard-design/react';`}</code></pre><p>Use the <code>default</code>, <code>accent</code>, <code>ok</code>, or <code>warn</code> variant. Use text to communicate status, not color alone.</p></Page>;
-    case 'banner': return <Page group="Components" title="Banner" description="A message that gives feedback or information in context."><Example code={'<Banner variant="ok">Your changes have been saved.</Banner>\n<Banner variant="warn">Review your settings before sharing.</Banner>\n<Banner variant="err">Could not save your changes.</Banner>'}><div className="banner-demo"><Banner variant="ok">Your changes have been saved.</Banner><Banner variant="warn">Review your settings before sharing.</Banner><Banner variant="err">Could not save your changes.</Banner></div></Example><h2>Usage</h2><pre><code>{`import { Banner } from '@the-board-foundation/milaboard-design/react';`}</code></pre><p>Use <code>default</code>, <code>ok</code>, <code>warn</code>, or <code>err</code>. For dynamic feedback, add an appropriate live region such as <code>role="status"</code> when needed.</p></Page>;
-    default: return <Page group="Get started" title="Page not found" description="This page is not part of the guide."><a href={root}>Return to the home page</a></Page>;
+    case 'introduction':
+      return (
+        <Page group="Get started" title="Introduction" description="A shared design system for Milaboard apps, browser extensions, and companion tools.">
+          <h2>What is included</h2>
+          <p>Milaboard Design provides CSS tokens, fonts, visual primitives, and 32 documented component patterns for React and plain HTML. Use the CSS on its own or import the React components.</p>
+          <div className="doc-cards">
+            <a href={`${root}docs/installation/`}><strong>Installation</strong><span>Add the design system to a project.</span></a>
+            <a href={`${root}docs/color/`}><strong>Foundations</strong><span>Explore the shared visual language.</span></a>
+            <a href={`${root}docs/button/`}><strong>Components</strong><span>Use and adapt the available controls.</span></a>
+          </div>
+          <h2>Design principles</h2>
+          <p>Keep surfaces calm, use clear labels, and reserve the orange accent for the primary action. See the <a href="https://github.com/The-Board-Foundation/milaboard-design/blob/main/docs/guidelines.md">visual guidelines</a> for the full set of rules.</p>
+        </Page>
+      );
+    case 'installation':
+      return (
+        <Page group="Get started" title="Installation" description="Add the shared styles and components to your project.">
+          <h2>Install the package</h2>
+          <p>For a sibling repository, add this dependency to your package.json:</p>
+          <pre><code>{`"@the-board-foundation/milaboard-design": "file:../milaboard-design"`}</code></pre>
+          <p>Build the React entry in the design repository before using it from a React project.</p>
+          <pre><code>{`bun install\nbun run build:react`}</code></pre>
+          <h2>Import the styles</h2>
+          <p>Import the combined stylesheet once in your app entry.</p>
+          <pre><code>{importStyles}</code></pre>
+          <h2>Use a component</h2>
+          <pre><code>{`import { Button } from '@the-board-foundation/milaboard-design/react';\n\n<Button variant="primary">Save changes</Button>`}</code></pre>
+          <p>The React entry requires React 18 or 19, and React DOM when using portal overlays such as Modal, Popover, Tooltip, Toast, ContextMenu, and floating SearchPalette. The CSS also works without React. For extension and Shadow DOM setup, see the <a href="https://github.com/The-Board-Foundation/milaboard-design/blob/main/docs/usage.md">usage guide</a>.</p>
+        </Page>
+      );
+    case 'color':
+      return (
+        <Page group="Foundations" title="Color" description="Neutral surfaces and a restrained orange accent give Milaboard its visual language.">
+          <h2>Semantic colors</h2>
+          <p>Use semantic tokens so surfaces, text, and borders adapt to the active theme.</p>
+          <div className="swatches">
+            {[['Page', '--mila-page-bg'], ['Surface', '--mila-surface'], ['Raised', '--mila-surface-raised'], ['Border', '--mila-edge'], ['Accent', '--mila-accent']].map(([label, token]) => (
+              <div className="swatch" key={token}>
+                <div style={{ background: `var(${token})` }} />
+                <strong>{label}</strong>
+                <code>{token}</code>
+              </div>
+            ))}
+          </div>
+          <h2>Theme</h2>
+          <p>Tokens follow the system preference by default. Set <code>data-theme="light"</code> or <code>data-theme="dark"</code> on the document root to select a theme.</p>
+          <pre><code>{`<html data-theme="dark">`}</code></pre>
+          <p>Reserve the accent for one primary action per view and active tab indicators.</p>
+        </Page>
+      );
+    case 'typography':
+      return (
+        <Page group="Foundations" title="Typography" description="Type styles for clear, compact Milaboard interfaces.">
+          <div className="type-sample"><span>Aa</span><div><strong>Inter</strong><p>Controls, labels, lists, and body text.</p></div></div>
+          <div className="type-sample serif-sample"><span>Aa</span><div><strong>Georgia</strong><p>Prominent welcome and authentication headings.</p></div></div>
+          <h2>Font tokens</h2>
+          <pre><code>{`font-family: var(--mila-font-sans);\nfont-family: var(--mila-font-serif);\nfont-family: var(--mila-font-mono);`}</code></pre>
+          <p>The package includes Inter and Roboto Mono. Import the shared stylesheet or <code>fonts.css</code> to load them.</p>
+        </Page>
+      );
+    default:
+      return (
+        <Page group="Get started" title="Page not found" description="This page is not part of the guide.">
+          <a href={root}>Return to the home page</a>
+        </Page>
+      );
   }
 }

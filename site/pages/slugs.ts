@@ -1,0 +1,38 @@
+export const guideSlugs = ['introduction', 'installation', 'color', 'typography'] as const;
+
+export const componentSlugs = [
+  'account-menu',
+  'avatar',
+  'badge',
+  'banner',
+  'breadcrumb',
+  'button',
+  'calendar',
+  'checkbox',
+  'chip',
+  'collapsible',
+  'color-picker',
+  'context-menu',
+  'copy-field',
+  'divider',
+  'field',
+  'input',
+  'kbd',
+  'modal',
+  'panel',
+  'popover',
+  'row',
+  'search-palette',
+  'segmented-control',
+  'select',
+  'slider',
+  'spinner',
+  'switch',
+  'tabs',
+  'textarea',
+  'toast',
+  'toolbar',
+  'tooltip',
+] as const;
+
+export const allDocSlugs = [...guideSlugs, ...componentSlugs] as const;

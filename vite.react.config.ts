@@ -6,6 +6,6 @@ export default defineConfig({
   build: {
     outDir: 'dist/react',
     lib: { entry: 'react/index.tsx', formats: ['es'], fileName: () => 'index.js' },
-    rollupOptions: { external: ['react', 'react/jsx-runtime'] },
+    rollupOptions: { external: ['react', 'react/jsx-runtime', 'react-dom'] },
   },
 });

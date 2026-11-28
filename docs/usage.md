@@ -57,14 +57,33 @@ bun run build:react
 
 ```tsx
 import '@the-board-foundation/milaboard-design';
-import { Button, Input } from '@the-board-foundation/milaboard-design/react';
+import { Button, Field, Input } from '@the-board-foundation/milaboard-design/react';
 
 function Example() {
-  return <form><label className="mila-field">Board name<Input /></label><Button type="submit" variant="primary">Save</Button></form>;
+  return (
+    <form>
+      <Field label="Board name" htmlFor="board-name">
+        <Input id="board-name" />
+      </Field>
+      <Button type="submit" variant="primary">Save</Button>
+    </form>
+  );
 }
 ```
 
-The React entry requires React 18 or 19. It includes `Button`, `Input`, `Textarea`, `Select`, `Badge`, and `Banner`. Components accept native element props and `className`; form controls and buttons also forward refs. Buttons default to `type="button"`. Provide labels for form controls and use `type="submit"` for form submission.
+The React entry requires React 18 or 19. Portal-based overlays (`Modal`, `Popover`, `Tooltip`, `Toast`, `ContextMenu`, `MenuSubmenu`, and floating `SearchPalette`) also use `react-dom` as an optional peer dependency.
+
+Exported components and helpers:
+
+- Primitives: `Button`, `Input`, `PasswordInput`, `Textarea`, `AutoResizingTextarea`, `Select`, `Field`, `Badge`, `Banner`, `Divider`, `Spinner`, `Kbd`, `ShortcutHint`, `Chip`
+- Layout: `Panel`, `PanelHeader`, `PanelSection`, `PanelFooter`, `Row`, `BoardTile`, `Breadcrumb`, `Collapsible`, `Toolbar`, `ToolbarButton`, `ToolbarDivider`, `ToolbarAction`
+- Controls: `Checkbox`, `ToggleIndicator`, `Switch`, `Tabs`, `TabList`, `Tab`, `TabPanel`, `SegmentedControl`, `Slider`, `CopyButton`, `CopyField`, `ColorPicker`, `DEFAULT_COLOR_PRESETS`
+- Overlays: `Modal`, `ModalHeader`, `ModalBody`, `ModalFooter`, `Popover`, `Tooltip`, `Toast`
+- Menus: `ContextMenu`, `MenuSurface`, `MenuItem`, `MenuCheckboxItem`, `MenuSeparator`, `MenuSubmenu`, `MenuFooter`
+- Date and time: `Calendar`, `TimeFields`, `isValidCalendarDate`, `parseCalendarDate`, `utcCalendarDate`
+- Composite: `Avatar`, `AccountMenu`, `SearchPalette`, `getContrastForeground`
+
+Components accept native element props and `className`; form controls, rows, and buttons forward refs. Buttons default to `type="button"`. Provide labels for form controls and use `type="submit"` for form submission.
 
 ## Component Guide
 

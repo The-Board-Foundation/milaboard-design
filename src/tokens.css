@@ -77,6 +77,18 @@
   --mila-duration-fast: 150ms;
   --mila-duration-normal: 220ms;
 
+  /* Layer scale */
+  --mila-z-raised: 10;
+  --mila-z-sticky: 20;
+  --mila-z-bar: 30;
+  --mila-z-panel: 40;
+  --mila-z-float: 50;
+  --mila-z-modal: 60;
+  --mila-z-toast: 70;
+  --mila-z-popover: 100;
+  --mila-z-menu: 120;
+  --mila-z-tooltip: 130;
+
   /* Brand and status accents */
   --mila-accent: #f4511c;
   --mila-accent-hover: #ff6600;
@@ -85,6 +97,15 @@
   --mila-danger: #ff795a;
   --mila-danger-text: #c73c31;
   --mila-highlight: #ffed00;
+
+  /* Tool and avatar accents */
+  --mila-tool-blue: #5882f8;
+  --mila-tool-green: #35bd74;
+  --mila-tool-pink: #e55772;
+  --mila-tool-sky: #779ddc;
+  --mila-tool-comment: #6d92f9;
+  --mila-tool-red: #ef5350;
+  --mila-tool-yellow: #f3d46b;
 
   /* Semantic roles (Light) */
   --mila-page-bg: var(--mila-shell-light);
@@ -103,6 +124,7 @@
   --mila-edge-hover: var(--mila-c-400);
   --mila-edge-focus: var(--mila-c-500);
   --mila-auth-input-border: #bbbec3;
+  --mila-outline-strong: var(--mila-c-950);
 
   --mila-text-primary: var(--mila-ink);
   --mila-text-heading: var(--mila-c-800);
@@ -112,6 +134,15 @@
   --mila-text-icon: var(--mila-c-600);
   --mila-logo-bg: var(--mila-ink);
   --mila-logo-fg: var(--mila-white);
+
+  --mila-toggle-off: var(--mila-c-300);
+  --mila-knob-off: var(--mila-white);
+  --mila-kbd-bg: var(--mila-white);
+  --mila-ctx-kbd-bg: var(--mila-n-200);
+  --mila-ctx-divider: var(--mila-n-300);
+  --mila-scrim: color-mix(in srgb, var(--mila-black) 58%, transparent);
+  --mila-tooltip-bg: var(--mila-n-900);
+  --mila-tooltip-fg: var(--mila-white);
 
   --mila-ok-bg: #eef9f0;
   --mila-ok-border: #bce6c4;
@@ -157,6 +188,7 @@
   --mila-edge-hover: var(--mila-n-600);
   --mila-edge-focus: var(--mila-n-500);
   --mila-auth-input-border: var(--mila-n-700);
+  --mila-outline-strong: var(--mila-n-200);
 
   --mila-text-primary: var(--mila-n-100);
   --mila-text-heading: var(--mila-n-100);
@@ -166,6 +198,15 @@
   --mila-text-icon: var(--mila-n-200);
   --mila-logo-bg: var(--mila-n-900);
   --mila-logo-fg: var(--mila-white);
+
+  --mila-toggle-off: var(--mila-n-700);
+  --mila-knob-off: var(--mila-n-500);
+  --mila-kbd-bg: var(--mila-n-800);
+  --mila-ctx-kbd-bg: var(--mila-n-600);
+  --mila-ctx-divider: var(--mila-n-600);
+  --mila-scrim: color-mix(in srgb, var(--mila-black) 70%, transparent);
+  --mila-tooltip-bg: var(--mila-n-850);
+  --mila-tooltip-fg: var(--mila-white);
 
   --mila-ok-bg: #1e2d22;
   --mila-ok-border: #2f4d37;
@@ -208,6 +249,7 @@
     --mila-edge-hover: var(--mila-n-600);
     --mila-edge-focus: var(--mila-n-500);
     --mila-auth-input-border: var(--mila-n-700);
+    --mila-outline-strong: var(--mila-n-200);
 
     --mila-text-primary: var(--mila-n-100);
     --mila-text-heading: var(--mila-n-100);
@@ -217,6 +259,15 @@
     --mila-text-icon: var(--mila-n-200);
     --mila-logo-bg: var(--mila-n-900);
     --mila-logo-fg: var(--mila-white);
+
+    --mila-toggle-off: var(--mila-n-700);
+    --mila-knob-off: var(--mila-n-500);
+    --mila-kbd-bg: var(--mila-n-800);
+    --mila-ctx-kbd-bg: var(--mila-n-600);
+    --mila-ctx-divider: var(--mila-n-600);
+    --mila-scrim: color-mix(in srgb, var(--mila-black) 70%, transparent);
+    --mila-tooltip-bg: var(--mila-n-850);
+    --mila-tooltip-fg: var(--mila-white);
 
     --mila-ok-bg: #1e2d22;
     --mila-ok-border: #2f4d37;
