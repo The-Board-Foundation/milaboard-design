@@ -379,7 +379,30 @@ export const surfaceEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: BreadcrumbDemo,
-    code: `<Breadcrumb\n  items={[\n    { id: 'home', label: 'Home', color: '#4a5568' },\n    { id: 'design', label: 'Design', color: '#5882f8' },\n  ]}\n  onSelect={(item) => openBoard(item.id)}\n/>`,
+    usageCode: `<Breadcrumb\n  items={[\n    { id: 'home', label: 'Home', color: '#4a5568' },\n    { id: 'design', label: 'Design', color: '#5882f8' },\n  ]}\n  onSelect={(item) => openBoard(item.id)}\n/>`,
+    code: `import { useState } from 'react';
+import { Breadcrumb, Button, type BreadcrumbItem } from '@the-board-foundation/milaboard-design/react';
+
+const TRAIL: BreadcrumbItem[] = [
+  { id: 'home', label: 'Home', color: '#4a5568' },
+  { id: 'design', label: 'Design', color: '#5882f8' },
+  { id: 'sprint', label: 'Sprint 4', color: '#35bd74' },
+];
+
+export default function BreadcrumbExample() {
+  const [items, setItems] = useState<BreadcrumbItem[]>(TRAIL);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <Breadcrumb items={items} onSelect={(_, index) => setItems(TRAIL.slice(0, index + 1))} />
+      {items.length < TRAIL.length && (
+        <div>
+          <Button size="small" onClick={() => setItems(TRAIL)}>Reset trail</Button>
+        </div>
+      )}
+    </div>
+  );
+}`,
     usage: 'Pass ordered items from the root board to the current board.',
     accessibility: 'Wraps links in a labeled nav element and marks the active board with aria-current="page".',
     props: [
@@ -405,7 +428,36 @@ export const surfaceEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: CardDemo,
-    code: `<Card interactive selected={selected} accentColor="#5882f8">\n  <CardHeader>Design sprint</CardHeader>\n  <CardBody>Card content.</CardBody>\n  <CardFooter>Updated today</CardFooter>\n</Card>`,
+    usageCode: `<Card interactive selected={selected} accentColor="#5882f8">\n  <CardHeader>Design sprint</CardHeader>\n  <CardBody>Card content.</CardBody>\n  <CardFooter>Updated today</CardFooter>\n</Card>`,
+    code: `import { useState } from 'react';
+import {
+  Card,
+  CardBody,
+  CardFooter,
+  CardHeader,
+  ColorSwatchCard,
+} from '@the-board-foundation/milaboard-design/react';
+
+export default function CardExample() {
+  const [selected, setSelected] = useState(true);
+
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'stretch' }}>
+      <Card
+        interactive
+        selected={selected}
+        accentColor="#5882f8"
+        onClick={() => setSelected((current) => !current)}
+        style={{ width: 220 }}
+      >
+        <CardHeader>Design sprint</CardHeader>
+        <CardBody>Click to toggle selection frame.</CardBody>
+        <CardFooter>Updated today</CardFooter>
+      </Card>
+      <ColorSwatchCard color="#f4511c" caption="Milaboard Coral" />
+    </div>
+  );
+}`,
     usage: 'Use Card for board items and ColorSwatchCard for palette cards. Add accentColor for top strip highlights.',
     accessibility: 'ColorSwatchCard picks dark or light ink automatically with getContrastForeground.',
     props: [
@@ -434,7 +486,40 @@ export const surfaceEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: ChoiceCardDemo,
-    code: `<ChoiceCard\n  selected={size === 'medium'}\n  label="Medium"\n  onClick={() => setSize('medium')}\n  preview={<span>Preview</span>}\n/>`,
+    usageCode: `<ChoiceCard\n  selected={size === 'medium'}\n  label="Medium"\n  onClick={() => setSize('medium')}\n  preview={<span>Preview</span>}\n/>`,
+    code: `import { useState } from 'react';
+import { ChoiceCard } from '@the-board-foundation/milaboard-design/react';
+
+const OPTIONS = [
+  { id: 'small', label: 'Small', fontSize: 12 },
+  { id: 'medium', label: 'Medium', fontSize: 14 },
+  { id: 'large', label: 'Large', fontSize: 16 },
+];
+
+export default function ChoiceCardExample() {
+  const [size, setSize] = useState('medium');
+
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+      {OPTIONS.map((option) => (
+        <ChoiceCard
+          key={option.id}
+          selected={size === option.id}
+          label={option.label}
+          onClick={() => setSize(option.id)}
+          preview={
+            <div>
+              <div style={{ fontFamily: 'var(--mila-font-serif)', fontWeight: 700, fontSize: option.fontSize }}>
+                Dieter Rams
+              </div>
+              <div className="mila-hint" style={{ marginTop: 4 }}>Good design is useful.</div>
+            </div>
+          }
+        />
+      ))}
+    </div>
+  );
+}`,
     usage: 'Use ChoiceCard for visual settings like theme mode or interface scale.',
     accessibility: 'Uses a native button element with aria-pressed state.',
     props: [
@@ -462,7 +547,29 @@ export const surfaceEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: CollapsibleDemo,
-    code: `<Switch checked={open} onCheckedChange={setOpen} label="Require password" />\n<Collapsible open={open}>\n  <PasswordInput placeholder="Enter a password" tabIndex={open ? 0 : -1} />\n</Collapsible>`,
+    usageCode: `<Switch checked={open} onCheckedChange={setOpen} label="Require password" />\n<Collapsible open={open}>\n  <PasswordInput placeholder="Enter a password" tabIndex={open ? 0 : -1} />\n</Collapsible>`,
+    code: `import { useState } from 'react';
+import { Collapsible, PasswordInput, PreferenceRow } from '@the-board-foundation/milaboard-design/react';
+
+export default function CollapsibleExample() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 340 }}>
+      <PreferenceRow
+        title="Require a password"
+        description="Protect this shared link with a password."
+        checked={open}
+        onCheckedChange={setOpen}
+      />
+      <Collapsible open={open}>
+        <div style={{ paddingTop: 6 }}>
+          <PasswordInput placeholder="Enter a password" tabIndex={open ? 0 : -1} />
+        </div>
+      </Collapsible>
+    </div>
+  );
+}`,
     usage: 'Animates height using CSS grid rows without measuring DOM height in JavaScript.',
     accessibility: 'Sets aria-hidden={!open}. Remove interactive children from tab order with tabIndex={-1} when closed.',
     props: [
@@ -480,7 +587,22 @@ export const surfaceEntries: ComponentEntry[] = [
     tokens: ['--mila-divider', '--mila-text-muted'],
     galleryPreview: <div className="mila-divider-label css-divider">or</div>,
     Demo: DividerDemo,
-    code: `<Divider />\n<Divider label="or" />\n<Divider orientation="vertical" />`,
+    usageCode: `<Divider />\n<Divider label="or" />\n<Divider orientation="vertical" />`,
+    code: `import { Divider } from '@the-board-foundation/milaboard-design/react';
+
+export default function DividerExample() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 340 }}>
+      <Divider />
+      <Divider label="or" />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, height: 24 }}>
+        <span className="mila-hint">Undo</span>
+        <Divider orientation="vertical" />
+        <span className="mila-hint">Redo</span>
+      </div>
+    </div>
+  );
+}`,
     cssExample: `<div class="mila-divider-label">or</div>`,
     usage: 'Use Divider between content groups, label="or" in auth forms, or orientation="vertical" inside flex bars.',
     props: [
@@ -504,7 +626,25 @@ export const surfaceEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: EmptyStateDemo,
-    code: `<EmptyState\n  title="Something went wrong"\n  description="Your saved work is safe."\n  details={error.message}\n  actions={<Button variant="primary">Reload</Button>}\n/>`,
+    usageCode: `<EmptyState\n  title="Something went wrong"\n  description="Your saved work is safe."\n  details={error.message}\n  actions={<Button variant="primary">Reload</Button>}\n/>`,
+    code: `import { Button, EmptyState } from '@the-board-foundation/milaboard-design/react';
+
+export default function EmptyStateExample() {
+  return (
+    <EmptyState
+      title="Something went wrong"
+      description="Your saved work is safe. Reload the page to continue."
+      details="TypeError: Failed to sync board state"
+      detailsLabel="Error details"
+      actions={
+        <>
+          <Button variant="primary">Reload</Button>
+          <Button>Export backup</Button>
+        </>
+      }
+    />
+  );
+}`,
     usage: 'Use EmptyState for zero-item views and recoverable error fallbacks. Expandable details stay collapsed by default.',
     props: [
       { name: 'title', type: 'ReactNode', description: 'Primary notice heading.' },
@@ -529,7 +669,31 @@ export const surfaceEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: PanelDemo,
-    code: `<Panel elevated>\n  <PanelHeader>Board settings</PanelHeader>\n  <PanelSection>Manage this board.</PanelSection>\n  <PanelFooter><Button variant="primary" size="small">Save</Button></PanelFooter>\n</Panel>`,
+    usageCode: `<Panel elevated>\n  <PanelHeader>Board settings</PanelHeader>\n  <PanelSection>Manage this board.</PanelSection>\n  <PanelFooter><Button variant="primary" size="small">Save</Button></PanelFooter>\n</Panel>`,
+    code: `import {
+  Button,
+  Panel,
+  PanelFooter,
+  PanelHeader,
+  PanelSection,
+} from '@the-board-foundation/milaboard-design/react';
+
+export default function PanelExample() {
+  return (
+    <Panel elevated style={{ maxWidth: 340 }}>
+      <PanelHeader>
+        <span className="mila-title">Board settings</span>
+      </PanelHeader>
+      <PanelSection>
+        <span className="mila-hint">Manage access and public links for this board.</span>
+      </PanelSection>
+      <PanelFooter>
+        <span className="mila-hint">Updated today</span>
+        <Button size="small" variant="primary">Save</Button>
+      </PanelFooter>
+    </Panel>
+  );
+}`,
     cssExample: `<div class="mila-panel mila-panel-elevated">\n  <div class="mila-header">Board settings</div>\n  <div class="mila-section">Manage this board.</div>\n</div>`,
     usage: 'Use elevated on page backgrounds and flat Panel inside popups or drawers. Adjacent PanelSection blocks separate automatically with hairlines.',
     props: [
@@ -552,7 +716,35 @@ export const surfaceEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: RowDemo,
-    code: `<Row selected leading={<BoardTile color="#f4511c" />} trailing="14 items">\n  Home\n</Row>`,
+    usageCode: `<Row selected leading={<BoardTile color="#f4511c" />} trailing="14 items">\n  Home\n</Row>`,
+    code: `import { useState } from 'react';
+import { BoardTile, Row } from '@the-board-foundation/milaboard-design/react';
+
+const BOARDS = [
+  { id: 'home', label: 'Home', color: '#f4511c', count: '14 items' },
+  { id: 'research', label: 'Research / Design', color: '#5882f8', count: '8 items' },
+  { id: 'notes', label: 'Quick Notes', color: '#35bd74', count: '3 items' },
+];
+
+export default function RowExample() {
+  const [selected, setSelected] = useState('home');
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 340 }}>
+      {BOARDS.map((board) => (
+        <Row
+          key={board.id}
+          selected={selected === board.id}
+          leading={<BoardTile color={board.color} />}
+          trailing={board.count}
+          onClick={() => setSelected(board.id)}
+        >
+          {board.label}
+        </Row>
+      ))}
+    </div>
+  );
+}`,
     cssExample: `<button class="mila-row" data-selected="true">\n  <span class="mila-board-tile"></span>\n  Home\n</button>`,
     usage: 'Use Row in board pickers and compact lists. Pair with BoardTile for colored board icons.',
     props: [
@@ -578,7 +770,34 @@ export const surfaceEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: ScrollbarDemo,
-    code: `<CanvasScrollbars\n  transform={transform}\n  documentSize={documentSize}\n  viewportSize={viewportSize}\n  onPanBy={(dx, dy) => panBy(dx, dy)}\n/>`,
+    usageCode: `<CanvasScrollbars\n  transform={transform}\n  documentSize={documentSize}\n  viewportSize={viewportSize}\n  onPanBy={(dx, dy) => panBy(dx, dy)}\n/>`,
+    code: `import { useState } from 'react';
+import { CanvasScrollbars } from '@the-board-foundation/milaboard-design/react';
+
+export default function CanvasScrollbarsExample() {
+  const [offset, setOffset] = useState({ x: -80, y: -40 });
+
+  function panBy(dx: number, dy: number) {
+    setOffset((current) => ({
+      x: Math.max(-360, Math.min(0, current.x - dx)),
+      y: Math.max(-220, Math.min(0, current.y - dy)),
+    }));
+  }
+
+  return (
+    <div style={{ position: 'relative', width: 320, height: 180, overflow: 'hidden', border: '1px solid var(--mila-divider)', borderRadius: 8 }}>
+      <div style={{ width: 640, height: 400, padding: 20, transform: \`translate(\${offset.x}px, \${offset.y}px)\` }}>
+        <span className="mila-hint">Drag scrollbar thumbs ({Math.round(-offset.x)}, {Math.round(-offset.y)})</span>
+      </div>
+      <CanvasScrollbars
+        transform={{ x: offset.x, y: offset.y, scale: 1 }}
+        documentSize={{ width: 640, height: 400 }}
+        viewportSize={{ width: 320, height: 180 }}
+        onPanBy={panBy}
+      />
+    </div>
+  );
+}`,
     usage: 'Place CanvasScrollbars inside a relative overflow-hidden viewport container.',
     props: [
       { name: 'transform', type: '{ x: number; y: number; scale: number }', description: 'Current viewport pan offset and zoom scale.' },
@@ -603,7 +822,28 @@ export const surfaceEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: SegmentedDemo,
-    code: `<SegmentedControl\n  ariaLabel="Destination"\n  value={view}\n  onValueChange={setView}\n  options={[\n    { value: 'unsorted', label: 'Unsorted' },\n    { value: 'canvas', label: 'Canvas' },\n  ]}\n/>`,
+    usageCode: `<SegmentedControl\n  ariaLabel="Destination"\n  value={view}\n  onValueChange={setView}\n  options={[\n    { value: 'unsorted', label: 'Unsorted' },\n    { value: 'canvas', label: 'Canvas' },\n  ]}\n/>`,
+    code: `import { useState } from 'react';
+import { SegmentedControl } from '@the-board-foundation/milaboard-design/react';
+
+export default function SegmentedControlExample() {
+  const [view, setView] = useState('unsorted');
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <SegmentedControl
+        ariaLabel="Destination"
+        value={view}
+        onValueChange={setView}
+        options={[
+          { value: 'unsorted', label: 'Unsorted' },
+          { value: 'canvas', label: 'Canvas' },
+        ]}
+      />
+      <span className="mila-hint">Active view: {view}</span>
+    </div>
+  );
+}`,
     cssExample: `<div class="mila-segmented">\n  <button data-active="true">Unsorted</button>\n  <button>Canvas</button>\n</div>`,
     usage: 'Use SegmentedControl for compact mode toggles such as destination or view type.',
     accessibility: 'Implements role="radiogroup" with role="radio" buttons and Arrow, Home, and End keyboard movement.',
@@ -632,7 +872,38 @@ export const surfaceEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: SettingRowDemo,
-    code: `<SettingRow label="Currency" htmlFor="currency">\n  <Select id="currency">...</Select>\n</SettingRow>\n<PreferenceRow title="Prevent overlap" description="Move nearby cards." checked={val} onCheckedChange={setVal} />`,
+    usageCode: `<SettingRow label="Currency" htmlFor="currency">\n  <Select id="currency">...</Select>\n</SettingRow>\n<PreferenceRow title="Prevent overlap" description="Move nearby cards." checked={val} onCheckedChange={setVal} />`,
+    code: `import { useState } from 'react';
+import {
+  Divider,
+  PreferenceRow,
+  Select,
+  SettingRow,
+} from '@the-board-foundation/milaboard-design/react';
+
+export default function SettingRowExample() {
+  const [currency, setCurrency] = useState('USD');
+  const [overlap, setOverlap] = useState(true);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 460 }}>
+      <SettingRow label="Currency" htmlFor="setting-currency" description="Default currency for new tables">
+        <Select id="setting-currency" value={currency} onChange={(event) => setCurrency(event.currentTarget.value)}>
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="GBP">GBP (£)</option>
+        </Select>
+      </SettingRow>
+      <Divider />
+      <PreferenceRow
+        title="Prevent cards from overlapping"
+        description="Automatically move nearby cards when editing causes a card to grow."
+        checked={overlap}
+        onCheckedChange={setOverlap}
+      />
+    </div>
+  );
+}`,
     usage: 'Use SettingRow for two-column form fields and PreferenceRow for toggle rows with descriptions.',
     props: [
       { name: 'label / title', type: 'ReactNode', description: 'Setting name shown on the left.' },
@@ -656,7 +927,29 @@ export const surfaceEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: TabsDemo,
-    code: `<Tabs defaultValue="boards">\n  <TabList>\n    <Tab value="boards">Boards</Tab>\n    <Tab value="activity">Activity</Tab>\n  </TabList>\n  <TabPanel value="boards">...</TabPanel>\n  <TabPanel value="activity">...</TabPanel>\n</Tabs>`,
+    usageCode: `<Tabs defaultValue="boards">\n  <TabList>\n    <Tab value="boards">Boards</Tab>\n    <Tab value="activity">Activity</Tab>\n  </TabList>\n  <TabPanel value="boards">...</TabPanel>\n  <TabPanel value="activity">...</TabPanel>\n</Tabs>`,
+    code: `import { Tab, TabList, TabPanel, Tabs } from '@the-board-foundation/milaboard-design/react';
+
+export default function TabsExample() {
+  return (
+    <Tabs defaultValue="boards" style={{ maxWidth: 460, width: '100%' }}>
+      <TabList>
+        <Tab value="boards">Boards</Tab>
+        <Tab value="activity">Activity</Tab>
+        <Tab value="settings">Settings</Tab>
+      </TabList>
+      <TabPanel value="boards" style={{ paddingTop: 12 }}>
+        <span className="mila-hint">Active boards in your workspace.</span>
+      </TabPanel>
+      <TabPanel value="activity" style={{ paddingTop: 12 }}>
+        <span className="mila-hint">Recent edits and comments.</span>
+      </TabPanel>
+      <TabPanel value="settings" style={{ paddingTop: 12 }}>
+        <span className="mila-hint">Board preferences and visibility.</span>
+      </TabPanel>
+    </Tabs>
+  );
+}`,
     cssExample: `<div class="mila-tabs">\n  <button class="mila-tab" aria-selected="true">Boards</button>\n  <button class="mila-tab">Activity</button>\n</div>`,
     usage: 'Use horizontal tabs inside popups and orientation="vertical" inside settings dialogs.',
     accessibility: 'Automatically selects the first tab when uncontrolled and links each Tab to its TabPanel with aria-controls and aria-labelledby.',
@@ -665,7 +958,30 @@ export const surfaceEntries: ComponentEntry[] = [
         id: 'vertical-tabs',
         title: 'Vertical orientation',
         Demo: TabsVerticalDemo,
-        code: `<Tabs orientation="vertical" defaultValue="account">\n  <TabList>\n    <Tab value="account">Account</Tab>\n    <Tab value="appearance">Appearance</Tab>\n  </TabList>\n  <TabPanel value="account">...</TabPanel>\n</Tabs>`,
+        code: `import { Tab, TabList, TabPanel, Tabs } from '@the-board-foundation/milaboard-design/react';
+
+export default function VerticalTabsExample() {
+  return (
+    <Tabs orientation="vertical" defaultValue="account" style={{ display: 'flex', gap: 16, maxWidth: 440 }}>
+      <TabList style={{ width: 140, flexShrink: 0 }}>
+        <Tab value="account">Account</Tab>
+        <Tab value="appearance">Appearance</Tab>
+        <Tab value="privacy">Privacy</Tab>
+      </TabList>
+      <div style={{ flex: 1 }}>
+        <TabPanel value="account">
+          <span className="mila-hint">Manage profile and email.</span>
+        </TabPanel>
+        <TabPanel value="appearance">
+          <span className="mila-hint">Choose light or dark theme.</span>
+        </TabPanel>
+        <TabPanel value="privacy">
+          <span className="mila-hint">Control history and backups.</span>
+        </TabPanel>
+      </div>
+    </Tabs>
+  );
+}`,
       },
     ],
     props: [
@@ -693,7 +1009,36 @@ export const surfaceEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: ToolbarDemo,
-    code: `<Toolbar ariaLabel="Drawing tools">\n  <ToolbarButton pressed={tool === 'pen'} aria-label="Pen" onClick={() => setTool('pen')} />\n  <ToolbarDivider />\n  <ToolbarAction label="Color" icon={<Swatch />} onClick={openColors} />\n</Toolbar>`,
+    usageCode: `<Toolbar ariaLabel="Drawing tools">\n  <ToolbarButton pressed={tool === 'pen'} aria-label="Pen" onClick={() => setTool('pen')} />\n  <ToolbarDivider />\n  <ToolbarAction label="Color" icon={<Swatch />} onClick={openColors} />\n</Toolbar>`,
+    code: `import { useState } from 'react';
+import {
+  Toolbar,
+  ToolbarAction,
+  ToolbarButton,
+  ToolbarDivider,
+} from '@the-board-foundation/milaboard-design/react';
+
+export default function ToolbarExample() {
+  const [tool, setTool] = useState('pen');
+
+  return (
+    <Toolbar ariaLabel="Drawing tools">
+      <ToolbarButton pressed={tool === 'pen'} aria-label="Pen" onClick={() => setTool('pen')}>
+        ✎
+      </ToolbarButton>
+      <ToolbarButton pressed={tool === 'select'} aria-label="Select" onClick={() => setTool('select')}>
+        ↖
+      </ToolbarButton>
+      <ToolbarDivider />
+      <ToolbarAction
+        label="Color"
+        pressed={tool === 'color'}
+        onClick={() => setTool('color')}
+        icon={<span style={{ width: 14, height: 14, borderRadius: 2, background: 'var(--mila-accent)' }} />}
+      />
+    </Toolbar>
+  );
+}`,
     usage: 'Use ToolbarButton for floating toolbars and ToolbarAction for vertical icon-and-label sidebars.',
     accessibility: 'Sets role="toolbar" on the container and aria-pressed on active tool buttons.',
     props: [
@@ -717,7 +1062,39 @@ export const surfaceEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: TopBarDemo,
-    code: `<TopBar\n  left={<Breadcrumb items={crumbs} />}\n  right={<TopBarButton ariaLabel="Notifications" badgeCount={3} />}\n/>`,
+    usageCode: `<TopBar\n  left={<Breadcrumb items={crumbs} />}\n  right={<TopBarButton ariaLabel="Notifications" badgeCount={3} />}\n/>`,
+    code: `import { useState } from 'react';
+import {
+  Breadcrumb,
+  TopBar,
+  TopBarButton,
+  type BreadcrumbItem,
+} from '@the-board-foundation/milaboard-design/react';
+
+const CRUMBS: BreadcrumbItem[] = [
+  { id: 'home', label: 'Home', color: '#4a5568' },
+  { id: 'design', label: 'Design', color: '#5882f8' },
+];
+
+export default function TopBarExample() {
+  const [count, setCount] = useState(3);
+
+  return (
+    <div className="mila-panel mila-panel-elevated" style={{ maxWidth: 460, width: '100%' }}>
+      <TopBar
+        left={<Breadcrumb items={CRUMBS} />}
+        right={
+          <>
+            <TopBarButton ariaLabel="Search">🔍</TopBarButton>
+            <TopBarButton ariaLabel="Notifications" badgeCount={count} onClick={() => setCount(0)}>
+              🔔
+            </TopBarButton>
+          </>
+        }
+      />
+    </div>
+  );
+}`,
     usage: 'Combine TopBar with Breadcrumb on the left and TopBarButton actions on the right.',
     accessibility: 'TopBarButton supports ariaLabel, aria-expanded, and hides decorative badge counts from screen readers when summarized in ariaLabel.',
     props: [

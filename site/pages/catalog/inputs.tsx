@@ -335,7 +335,20 @@ export const inputEntries: ComponentEntry[] = [
       </>
     ),
     Demo: ButtonDemo,
-    code: `<Button variant="primary">Save changes</Button>\n<Button>Cancel</Button>\n<Button variant="ghost">More options</Button>\n<Button variant="danger">Delete</Button>\n<Button variant="link">Learn more</Button>`,
+    usageCode: `<Button variant="primary">Save changes</Button>\n<Button>Cancel</Button>\n<Button variant="ghost">More options</Button>\n<Button variant="danger">Delete</Button>\n<Button variant="link">Learn more</Button>`,
+    code: `import { Button } from '@the-board-foundation/milaboard-design/react';
+
+export default function ButtonExample() {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+      <Button variant="primary">Save changes</Button>
+      <Button>Cancel</Button>
+      <Button variant="ghost">More options</Button>
+      <Button variant="danger">Delete</Button>
+      <Button variant="link">Learn more</Button>
+    </div>
+  );
+}`,
     cssExample: `<button type="button" class="mila-btn mila-btn-primary">Save changes</button>`,
     usage: 'Reserve variant="primary" for one main action per view. Use secondary, ghost, danger, or link for supporting actions. Buttons default to type="button".',
     accessibility: 'Always use descriptive text or an aria-label on icon-only buttons. Pass type="submit" when submitting a form.',
@@ -344,7 +357,20 @@ export const inputEntries: ComponentEntry[] = [
         id: 'sizes-and-disabled',
         title: 'Sizes, full width, and disabled state',
         Demo: ButtonSizesDemo,
-        code: `<Button variant="primary" size="small">Small primary</Button>\n<Button disabled>Disabled</Button>\n<Button variant="primary" fullWidth>Full width action</Button>`,
+        code: `import { Button } from '@the-board-foundation/milaboard-design/react';
+
+export default function ButtonSizesExample() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 340 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+        <Button variant="primary" size="small">Small primary</Button>
+        <Button size="small">Small secondary</Button>
+        <Button disabled>Disabled</Button>
+      </div>
+      <Button variant="primary" fullWidth>Full width action</Button>
+    </div>
+  );
+}`,
       },
     ],
     props: [
@@ -375,7 +401,41 @@ export const inputEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: CalendarDemo,
-    code: `<Calendar selectedDate={date} onSelect={setDate} />\n<TimeFields value={time} onChange={setTime} onClear={() => setTime('')} />`,
+    usageCode: `<Calendar selectedDate={date} onSelect={setDate} />\n<TimeFields value={time} onChange={setTime} onClear={() => setTime('')} />`,
+    code: `import { useState } from 'react';
+import { Calendar, Switch, TimeFields } from '@the-board-foundation/milaboard-design/react';
+
+export default function CalendarExample() {
+  const [date, setDate] = useState('2026-11-18');
+  const [time, setTime] = useState('09:30');
+  const [use24Hour, setUse24Hour] = useState(false);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+        <span className="mila-hint">
+          Selected: {date || 'None'}{time ? \` at \${time}\` : ' (no time)'}
+        </span>
+        <Switch size="sm" checked={use24Hour} onCheckedChange={setUse24Hour} label="24-hour" />
+      </div>
+      <div className="mila-panel mila-panel-elevated" style={{ padding: 12 }}>
+        <Calendar
+          defaultMonth={{ year: 2026, month: 11 }}
+          today="2026-11-14"
+          selectedDate={date}
+          onSelect={setDate}
+          style={{ border: 0, padding: 0, width: '100%' }}
+        />
+        <TimeFields
+          value={time}
+          onChange={setTime}
+          onClear={() => setTime('')}
+          use24HourTime={use24Hour}
+        />
+      </div>
+    </div>
+  );
+}`,
     usage: 'Calendar uses ISO YYYY-MM-DD date strings and handles month and year navigation. Pair with TimeFields when tasks include a specific time.',
     accessibility: 'Uses role="grid", column headers for weekdays, aria-pressed on the selected day, and full spoken date labels.',
     examples: [
@@ -384,7 +444,24 @@ export const inputEntries: ComponentEntry[] = [
         title: 'Compact mode with minimum date',
         description: 'Hide year buttons and disable days before today.',
         Demo: CalendarCompactDemo,
-        code: `<Calendar compact showYearNavigation={false} minDate="2026-11-14" selectedDate={date} onSelect={setDate} />`,
+        code: `import { useState } from 'react';
+import { Calendar } from '@the-board-foundation/milaboard-design/react';
+
+export default function CompactCalendarExample() {
+  const [date, setDate] = useState('2026-11-20');
+
+  return (
+    <Calendar
+      compact
+      showYearNavigation={false}
+      defaultMonth={{ year: 2026, month: 11 }}
+      today="2026-11-14"
+      minDate="2026-11-14"
+      selectedDate={date}
+      onSelect={setDate}
+    />
+  );
+}`,
       },
     ],
     props: [
@@ -411,7 +488,27 @@ export const inputEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: CheckboxDemo,
-    code: `<Checkbox checked={keepContent} onCheckedChange={setKeepContent} label="Keep example content" />`,
+    usageCode: `<Checkbox checked={keepContent} onCheckedChange={setKeepContent} label="Keep example content" />`,
+    code: `import { useState } from 'react';
+import { Checkbox } from '@the-board-foundation/milaboard-design/react';
+
+export default function CheckboxExample() {
+  const [keepContent, setKeepContent] = useState(true);
+  const [selectAll, setSelectAll] = useState(false);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <Checkbox checked={keepContent} onCheckedChange={setKeepContent} label="Keep example content" />
+      <Checkbox
+        checked={selectAll}
+        indeterminate={!selectAll}
+        onCheckedChange={setSelectAll}
+        label="Select all items"
+      />
+      <Checkbox disabled label="Locked setting" />
+    </div>
+  );
+}`,
     cssExample: `<label class="mila-checkbox-label"><input type="checkbox" class="mila-checkbox" /> Keep example content</label>`,
     usage: 'Use Checkbox for independent boolean flags or multi-selection lists. Use Switch for settings that take effect immediately.',
     accessibility: 'Uses a native input[type="checkbox"] element and sets element.indeterminate when indeterminate is true.',
@@ -439,7 +536,35 @@ export const inputEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: ColorPickerDemo,
-    code: `<ColorPicker\n  mode="fill"\n  value={color}\n  onChange={setColor}\n  suggestedColors={['#e8f5e9', '#fff3e0']}\n/>`,
+    usageCode: `<ColorPicker\n  mode="fill"\n  value={color}\n  onChange={setColor}\n  suggestedColors={['#e8f5e9', '#fff3e0']}\n/>`,
+    code: `import { useState } from 'react';
+import { Button, ColorPicker } from '@the-board-foundation/milaboard-design/react';
+
+export default function ColorPickerExample() {
+  const [mode, setMode] = useState<'fill' | 'accent'>('fill');
+  const [color, setColor] = useState<string | null>('#5882f8');
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Button size="small" variant={mode === 'fill' ? 'primary' : 'secondary'} onClick={() => setMode('fill')}>
+          Background
+        </Button>
+        <Button size="small" variant={mode === 'accent' ? 'primary' : 'secondary'} onClick={() => setMode('accent')}>
+          Top strip
+        </Button>
+      </div>
+      <ColorPicker
+        mode={mode}
+        value={color}
+        onChange={setColor}
+        suggestedColors={['#e8f5e9', '#fff3e0', '#fce4ec']}
+        allowTransparent={mode === 'fill'}
+      />
+      <span className="mila-hint">Value: {color ?? 'Default'}</span>
+    </div>
+  );
+}`,
     usage: 'Uses Milaboard item accent presets by default. Switch mode between "fill" for full swatch backgrounds and "accent" for top card strips.',
     accessibility: 'Groups swatches in role="group" with aria-pressed states and text labels for every swatch.',
     props: [
@@ -467,7 +592,21 @@ export const inputEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: CopyFieldDemo,
-    code: `<CopyField value="https://milaboard.org/publish/board-123" />\n<CopyButton text="https://milaboard.org/publish/board-123" />`,
+    usageCode: `<CopyField value="https://milaboard.org/publish/board-123" />\n<CopyButton text="https://milaboard.org/publish/board-123" />`,
+    code: `import { CopyButton, CopyField } from '@the-board-foundation/milaboard-design/react';
+
+export default function CopyFieldExample() {
+  const url = 'https://milaboard.org/publish/board-123';
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 340 }}>
+      <CopyField value={url} ariaLabel="Public link" />
+      <div>
+        <CopyButton text={url} label="Copy URL" />
+      </div>
+    </div>
+  );
+}`,
     usage: 'CopyField selects its read-only text on focus so users can still copy manually if clipboard access fails. CopyButton works standalone with rounded corners.',
     accessibility: 'Provides an aria-label on the read-only input and switches CopyButton label to copiedLabel after writing to clipboard.',
     props: [
@@ -494,7 +633,24 @@ export const inputEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: DropzoneDemo,
-    code: `<Dropzone accept="image/*" onFiles={(files) => uploadFiles(files)} />`,
+    usageCode: `<Dropzone accept="image/*" onFiles={(files) => uploadFiles(files)} />`,
+    code: `import { useState } from 'react';
+import { Dropzone } from '@the-board-foundation/milaboard-design/react';
+
+export default function DropzoneExample() {
+  const [files, setFiles] = useState<string[]>([]);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 340 }}>
+      <Dropzone accept="image/*" onFiles={(picked) => setFiles(picked.map((file) => file.name))} />
+      {files.length > 0 && (
+        <p className="mila-hint" role="status">
+          Selected: {files.join(', ')}
+        </p>
+      )}
+    </div>
+  );
+}`,
     usage: 'Tracks nested drag-enter and drag-leave events to avoid highlight flicker and opens a native file picker when the button is clicked.',
     accessibility: 'Renders a visible primary button and a labeled file input for keyboard and screen reader users.',
     props: [
@@ -521,7 +677,20 @@ export const inputEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: EmojiPickerDemo,
-    code: `<EmojiPicker selectedEmoji={emoji} onSelect={setEmoji} />`,
+    usageCode: `<EmojiPicker selectedEmoji={emoji} onSelect={setEmoji} />`,
+    code: `import { useState } from 'react';
+import { EmojiPicker } from '@the-board-foundation/milaboard-design/react';
+
+export default function EmojiPickerExample() {
+  const [selected, setSelected] = useState<string | null>('🎨');
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 460 }}>
+      <EmojiPicker selectedEmoji={selected} onSelect={setSelected} />
+      <span className="mila-hint">Selected emoji: {selected || 'None'}</span>
+    </div>
+  );
+}`,
     usage: 'Includes starter emoji groups and skin tone controls. Pass a larger catalog via the groups prop for full board reactions or callout icons.',
     accessibility: 'Uses role="dialog", labeled category navigation, aria-pressed tone and emoji buttons, and Escape to close when onClose is provided.',
     props: [
@@ -548,7 +717,33 @@ export const inputEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: FieldDemo,
-    code: `<Field label="Board name" htmlFor="board" hint="Visible to members." error={error} required>\n  <Input id="board" />\n</Field>`,
+    usageCode: `<Field label="Board name" htmlFor="board" hint="Visible to members." error={error} required>\n  <Input id="board" />\n</Field>`,
+    code: `import { useState } from 'react';
+import { Field, Input } from '@the-board-foundation/milaboard-design/react';
+
+export default function FieldExample() {
+  const [value, setValue] = useState('');
+  const error = value.length > 0 && value.length < 3 ? 'Use at least 3 characters.' : '';
+
+  return (
+    <div style={{ maxWidth: 340 }}>
+      <Field
+        label="Board name"
+        htmlFor="board-name"
+        hint="Visible to everyone invited to this board."
+        error={error}
+        required
+      >
+        <Input
+          id="board-name"
+          value={value}
+          onChange={(event) => setValue(event.currentTarget.value)}
+          placeholder="Enter board name"
+        />
+      </Field>
+    </div>
+  );
+}`,
     usage: 'Pass htmlFor matching the child control id, or omit htmlFor to wrap a single form control inside a label element.',
     accessibility: 'Renders validation errors inside an alert region (role="alert") and associates the label with the control.',
     props: [
@@ -570,7 +765,21 @@ export const inputEntries: ComponentEntry[] = [
     tokens: ['--mila-input-bg', '--mila-edge', '--mila-edge-hover', '--mila-edge-focus'],
     galleryPreview: <span className="mila-input gallery-input">Board name</span>,
     Demo: InputDemo,
-    code: `<Field label="Board name" htmlFor="board-name">\n  <Input id="board-name" placeholder="My board" />\n</Field>\n<PasswordInput placeholder="Password" />`,
+    usageCode: `<Field label="Board name" htmlFor="board-name">\n  <Input id="board-name" placeholder="My board" />\n</Field>\n<PasswordInput placeholder="Password" />`,
+    code: `import { Field, Input, PasswordInput } from '@the-board-foundation/milaboard-design/react';
+
+export default function InputExample() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 340 }}>
+      <Field label="Board name" htmlFor="board-input">
+        <Input id="board-input" placeholder="My board" />
+      </Field>
+      <Field label="Password" htmlFor="password-input">
+        <PasswordInput id="password-input" defaultValue="secret-value" />
+      </Field>
+    </div>
+  );
+}`,
     cssExample: `<input class="mila-input" type="text" placeholder="My board" />`,
     usage: 'Use Input for single-line values and PasswordInput when users need a visibility toggle.',
     accessibility: 'Always pair Input and PasswordInput with a visible label. PasswordInput manages aria-pressed on its toggle button.',
@@ -595,7 +804,30 @@ export const inputEntries: ComponentEntry[] = [
       </span>
     ),
     Demo: SelectDemo,
-    code: `<Field label="Visibility" htmlFor="visibility">\n  <Select id="visibility" defaultValue="private">\n    <option value="private">Private</option>\n    <option value="shared">Shared</option>\n  </Select>\n</Field>`,
+    usageCode: `<Field label="Visibility" htmlFor="visibility">\n  <Select id="visibility" defaultValue="private">\n    <option value="private">Private</option>\n    <option value="shared">Shared</option>\n  </Select>\n</Field>`,
+    code: `import { useState } from 'react';
+import { Field, Select } from '@the-board-foundation/milaboard-design/react';
+
+export default function SelectExample() {
+  const [visibility, setVisibility] = useState('private');
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 340 }}>
+      <Field label="Visibility" htmlFor="visibility-select">
+        <Select
+          id="visibility-select"
+          value={visibility}
+          onChange={(event) => setVisibility(event.currentTarget.value)}
+        >
+          <option value="private">Private</option>
+          <option value="shared">Shared</option>
+          <option value="public">Read-only link</option>
+        </Select>
+      </Field>
+      <span className="mila-hint">Selected: {visibility}</span>
+    </div>
+  );
+}`,
     cssExample: `<select class="mila-select"><option>Private</option></select>`,
     usage: 'Provide native option elements as children. Forwards refs and all standard HTML select attributes.',
     accessibility: 'Always label Select with Field or an external label element.',
@@ -622,7 +854,32 @@ export const inputEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: SliderDemo,
-    code: `<Slider ariaLabel="Zoom" value={zoom} min={40} max={160} step={5} centerDetent={100} onValueChange={setZoom} />`,
+    usageCode: `<Slider ariaLabel="Zoom" value={zoom} min={40} max={160} step={5} centerDetent={100} onValueChange={setZoom} />`,
+    code: `import { useState } from 'react';
+import { Button, Slider } from '@the-board-foundation/milaboard-design/react';
+
+export default function SliderExample() {
+  const [zoom, setZoom] = useState(100);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 340 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <span className="mila-label">Zoom: {zoom}%</span>
+        <Button size="small" variant="ghost" onClick={() => setZoom(100)}>Reset</Button>
+      </div>
+      <Slider
+        ariaLabel="Zoom"
+        value={zoom}
+        min={40}
+        max={160}
+        step={5}
+        centerDetent={100}
+        onValueChange={setZoom}
+        formatValueText={(value) => \`\${value}%\`}
+      />
+    </div>
+  );
+}`,
     usage: 'Supports pointer dragging, track clicks, and stepped values. Use centerDetent to mark a natural default such as 100% zoom.',
     accessibility: 'Implements role="slider" with aria-valuemin, aria-valuemax, aria-valuenow, aria-valuetext, and Arrow, PageUp/PageDown, Home, and End keys.',
     props: [
@@ -654,7 +911,22 @@ export const inputEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: SwitchDemo,
-    code: `<Switch checked={enabled} onCheckedChange={setEnabled} variant="success" label="Enable read-only link" />`,
+    usageCode: `<Switch checked={enabled} onCheckedChange={setEnabled} variant="success" label="Enable read-only link" />`,
+    code: `import { useState } from 'react';
+import { Switch } from '@the-board-foundation/milaboard-design/react';
+
+export default function SwitchExample() {
+  const [enabled, setEnabled] = useState(true);
+
+  return (
+    <Switch
+      checked={enabled}
+      onCheckedChange={setEnabled}
+      variant="success"
+      label="Enable read-only link"
+    />
+  );
+}`,
     usage: 'Use Switch for settings that apply immediately. Use ToggleIndicator only inside another interactive control such as a custom button or menu item.',
     accessibility: 'Sets role="switch", aria-checked, and connects the optional label via aria-labelledby.',
     examples: [
@@ -662,7 +934,29 @@ export const inputEntries: ComponentEntry[] = [
         id: 'variants-and-indicator',
         title: 'Sizes, disabled state, and passive indicator',
         Demo: SwitchVariantsDemo,
-        code: `<Switch size="sm" variant="accent" label="Desktop alerts (small)" />\n<Switch disabled defaultChecked label="Disabled active switch" />\n<ToggleIndicator checked={alerts} size="sm" variant="accent" />`,
+        code: `import { useState } from 'react';
+import { Switch, ToggleIndicator } from '@the-board-foundation/milaboard-design/react';
+
+export default function SwitchVariantsExample() {
+  const [alerts, setAlerts] = useState(false);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <Switch
+        checked={alerts}
+        onCheckedChange={setAlerts}
+        size="sm"
+        variant="accent"
+        label="Desktop alerts (small)"
+      />
+      <Switch disabled defaultChecked label="Disabled active switch" />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span className="mila-hint">Passive indicator:</span>
+        <ToggleIndicator checked={alerts} size="sm" variant="accent" />
+      </div>
+    </div>
+  );
+}`,
       },
     ],
     props: [
@@ -690,7 +984,28 @@ export const inputEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: TextMarkPaletteDemo,
-    code: `<TextMarkPalette textColor={textColor} highlight={highlight} onTextColor={setTextColor} onHighlight={setHighlight} />`,
+    usageCode: `<TextMarkPalette textColor={textColor} highlight={highlight} onTextColor={setTextColor} onHighlight={setHighlight} />`,
+    code: `import { useState } from 'react';
+import { TextMarkPalette } from '@the-board-foundation/milaboard-design/react';
+
+export default function TextMarkPaletteExample() {
+  const [textColor, setTextColor] = useState<string | null>('blue');
+  const [highlight, setHighlight] = useState<string | null>('yellow');
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <TextMarkPalette
+        textColor={textColor}
+        highlight={highlight}
+        onTextColor={setTextColor}
+        onHighlight={setHighlight}
+      />
+      <span className="mila-hint">
+        Text: {textColor ?? 'default'}, Highlight: {highlight ?? 'none'}
+      </span>
+    </div>
+  );
+}`,
     usage: 'Use variant="note" inside rich text formatting popovers and variant="table" for compact lettered table cell swatches.',
     accessibility: 'Each swatch exposes aria-pressed and a color label inside a labeled group.',
     examples: [
@@ -698,7 +1013,23 @@ export const inputEntries: ComponentEntry[] = [
         id: 'table-variant',
         title: 'Table cell variant',
         Demo: TextMarkTableDemo,
-        code: `<TextMarkPalette variant="table" textColor={textColor} highlight={highlight} onTextColor={setTextColor} onHighlight={setHighlight} />`,
+        code: `import { useState } from 'react';
+import { TextMarkPalette } from '@the-board-foundation/milaboard-design/react';
+
+export default function TextMarkTableExample() {
+  const [textColor, setTextColor] = useState<string | null>('orange');
+  const [highlight, setHighlight] = useState<string | null>('blue');
+
+  return (
+    <TextMarkPalette
+      variant="table"
+      textColor={textColor}
+      highlight={highlight}
+      onTextColor={setTextColor}
+      onHighlight={setHighlight}
+    />
+  );
+}`,
       },
     ],
     props: [
@@ -720,7 +1051,28 @@ export const inputEntries: ComponentEntry[] = [
     tokens: ['--mila-input-bg', '--mila-edge', '--mila-edge-focus'],
     galleryPreview: <span className="mila-textarea gallery-input gallery-textarea">Description</span>,
     Demo: TextareaDemo,
-    code: `<Textarea rows={3} placeholder="Description" />\n<AutoResizingTextarea value={note} onChange={e => setNote(e.target.value)} />`,
+    usageCode: `<Textarea rows={3} placeholder="Description" />\n<AutoResizingTextarea value={note} onChange={(e) => setNote(e.target.value)} />`,
+    code: `import { useState } from 'react';
+import { AutoResizingTextarea, Field, Textarea } from '@the-board-foundation/milaboard-design/react';
+
+export default function TextareaExample() {
+  const [note, setNote] = useState('First line of a note.');
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 340 }}>
+      <Field label="Description" htmlFor="description-input">
+        <Textarea id="description-input" rows={3} placeholder="What is this board for?" />
+      </Field>
+      <Field label="Auto-resizing note" htmlFor="auto-note-input">
+        <AutoResizingTextarea
+          id="auto-note-input"
+          value={note}
+          onChange={(event) => setNote(event.currentTarget.value)}
+        />
+      </Field>
+    </div>
+  );
+}`,
     cssExample: `<textarea class="mila-textarea" rows="3" placeholder="Description"></textarea>`,
     usage: 'Use Textarea for fixed multi-line fields and AutoResizingTextarea when height should match typed content.',
     accessibility: 'Associate every textarea with a visible label.',

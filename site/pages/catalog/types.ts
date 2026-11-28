@@ -37,6 +37,7 @@ export interface ComponentEntry {
   galleryPreview: ReactElement;
   Demo: () => ReactElement;
   code: string;
+  usageCode?: string;
   cssExample?: string;
   usage: string;
   accessibility?: string;

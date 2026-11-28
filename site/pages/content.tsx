@@ -76,17 +76,23 @@ function ExampleFrame({ children, code }: { children: ReactNode; code: string })
         <div className="frame-preview">{children}</div>
       ) : (
         <div className="frame-code">
-          <CodeBlock code={code} language="tsx" />
+          <CodeBlock code={code} language="tsx" showLineNumbers />
         </div>
       )}
     </div>
   );
 }
 
+function formatReactImport(exportsList: string[]): string {
+  const single = `import { ${exportsList.join(', ')} } from '@the-board-foundation/milaboard-design/react';`;
+  if (exportsList.length <= 3 && single.length <= 76) return single;
+  return `import {\n${exportsList.map(name => `  ${name},`).join('\n')}\n} from '@the-board-foundation/milaboard-design/react';`;
+}
+
 function InstallBlock({ component }: { component: ComponentEntry }) {
   const hasCss = Boolean(component.cssExample);
   const [tab, setTab] = useState<'react' | 'css'>('react');
-  const reactCode = `import '@the-board-foundation/milaboard-design';\nimport { ${component.exports.join(', ')} } from '@the-board-foundation/milaboard-design/react';`;
+  const reactCode = `import '@the-board-foundation/milaboard-design';\n${formatReactImport(component.exports)}`;
   const cssCode = `import '@the-board-foundation/milaboard-design';\n\n${component.cssExample || ''}`.trim();
   const activeCode = tab === 'css' && hasCss ? cssCode : reactCode;
 
@@ -251,6 +257,12 @@ function ComponentDocPage({ component, root }: { component: ComponentEntry; root
 
         <h2 id="usage">Usage</h2>
         <p>{component.usage}</p>
+        {component.usageCode && (
+          <div className="code-snippet">
+            <CopyInlineButton text={component.usageCode} />
+            <CodeBlock code={component.usageCode} language="tsx" />
+          </div>
+        )}
         {component.accessibility && (
           <>
             <h3>Accessibility</h3>

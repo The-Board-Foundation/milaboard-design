@@ -125,6 +125,38 @@ function isDigit(ch: string | undefined): boolean {
   return !!ch && ch >= '0' && ch <= '9';
 }
 
+function isCallFollowing(source: string, index: number): boolean {
+  if (source[index] === '(') return true;
+  if (source[index] !== '<') return false;
+  let i = index + 1;
+  let depth = 1;
+  while (i < source.length) {
+    const ch = source[i];
+    if (ch === '\n' || ch === '\r' || ch === ';') return false;
+    if (ch === '"' || ch === "'" || ch === '`') {
+      i = readQuoted(source, i, ch);
+      continue;
+    }
+    if (ch === '<') {
+      depth++;
+      i++;
+      continue;
+    }
+    if (ch === '>') {
+      if (source[i - 1] === '=') {
+        i++;
+        continue;
+      }
+      depth--;
+      i++;
+      if (depth === 0) return source[skipWs(source, i)] === '(';
+      continue;
+    }
+    i++;
+  }
+  return false;
+}
+
 function readTagName(source: string, start: number): string {
   let i = start;
   while (i < source.length) {
@@ -355,7 +387,7 @@ function tokenizeTsx(code: string): CodeToken[] {
       } else if ((lastSigChar === '{' || lastSigChar === ',') && code[nextSig] === ':' && code[nextSig + 1] !== ':') {
         kind = 'prop';
         frame.canStartJsx = false;
-      } else if (code[nextSig] === '(') {
+      } else if (isCallFollowing(code, nextSig)) {
         kind = 'fn';
         frame.canStartJsx = false;
       } else if (word[0] >= 'A' && word[0] <= 'Z') {
@@ -740,8 +772,53 @@ export function tokenize(code: string, language: CodeLanguage): CodeToken[] {
   }
 }
 
-export function CodeBlock({ code, language = 'tsx' }: { code: string; language?: CodeLanguage }) {
+export function splitTokenLines(tokens: CodeToken[]): CodeToken[][] {
+  const lines: CodeToken[][] = [[]];
+  for (const token of tokens) {
+    if (token.text.indexOf('\n') === -1) {
+      lines[lines.length - 1].push(token);
+      continue;
+    }
+    const parts = token.text.split('\n');
+    for (let idx = 0; idx < parts.length; idx++) {
+      if (idx > 0) lines.push([]);
+      if (parts[idx].length > 0) {
+        lines[lines.length - 1].push({ kind: token.kind, text: parts[idx] });
+      }
+    }
+  }
+  return lines;
+}
+
+export function CodeBlock({
+  code,
+  language = 'tsx',
+  showLineNumbers = false,
+}: {
+  code: string;
+  language?: CodeLanguage;
+  showLineNumbers?: boolean;
+}) {
   const tokens = useMemo(() => tokenize(code, language), [code, language]);
+  const lines = useMemo(() => (showLineNumbers ? splitTokenLines(tokens) : null), [tokens, showLineNumbers]);
+
+  if (lines) {
+    return (
+      <pre className="code-numbered">
+        <code className={`language-${language}`}>
+          {lines.map((line, lineIndex) => (
+            <span key={lineIndex} className="code-line">
+              {line.map((token, tokenIndex) =>
+                token.kind === 'plain'
+                  ? token.text
+                  : <span key={tokenIndex} className={`hl-${token.kind}`}>{token.text}</span>
+              )}
+            </span>
+          ))}
+        </code>
+      </pre>
+    );
+  }
 
   return (
     <pre>

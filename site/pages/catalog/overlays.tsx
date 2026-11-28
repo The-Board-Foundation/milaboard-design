@@ -484,7 +484,37 @@ export const overlayEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: AccountMenuDemo,
-    code: `<AccountMenu\n  name="Ava Lin"\n  email="ava@milaboard.org"\n  actions={[{ label: 'Settings', onClick: openSettings }]}\n  onUploadPhoto={handleUpload}\n/>`,
+    usageCode: `<AccountMenu\n  name="Ava Lin"\n  email="ava@milaboard.org"\n  actions={[{ label: 'Settings', onClick: openSettings }]}\n  onUploadPhoto={handleUpload}\n/>`,
+    code: `import { useState } from 'react';
+import { AccountMenu } from '@the-board-foundation/milaboard-design/react';
+
+export default function AccountMenuExample() {
+  const [hasPhoto, setHasPhoto] = useState(false);
+  const [status, setStatus] = useState('');
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 340 }}>
+      <AccountMenu
+        name="Ava Lin"
+        email="ava@milaboard.org"
+        hasPhoto={hasPhoto}
+        actions={[
+          { label: 'Settings', onClick: () => setStatus('Opened settings.') },
+          { label: 'Log out', onClick: () => setStatus('Signed out.') },
+        ]}
+        onUploadPhoto={(file) => {
+          setHasPhoto(true);
+          setStatus(\`Selected photo: \${file.name}\`);
+        }}
+        onRemovePhoto={() => {
+          setHasPhoto(false);
+          setStatus('Photo removed.');
+        }}
+      />
+      {status && <p className="mila-hint" role="status">{status}</p>}
+    </div>
+  );
+}`,
     usage: 'Pass floating to anchor to the top-right corner of the viewport, or embed inline inside a popover.',
     accessibility: 'Uses role="dialog" and dismisses on Escape or outside clicks when floating.',
     props: [
@@ -512,7 +542,19 @@ export const overlayEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: AvatarDemo,
-    code: `<Avatar name="Ava Lin" size="md" />\n<Avatar name="Studio Team" color="var(--mila-tool-green)" size="lg" />`,
+    usageCode: `<Avatar name="Ava Lin" size="md" />\n<Avatar name="Studio Team" color="var(--mila-tool-green)" size="lg" />`,
+    code: `import { Avatar } from '@the-board-foundation/milaboard-design/react';
+
+export default function AvatarExample() {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+      <Avatar size="sm" name="Ava Lin" />
+      <Avatar size="md" name="Marcus Reed" />
+      <Avatar size="lg" emoji="🎨" color="var(--mila-tool-blue)" name="Palette" />
+      <Avatar size="xl" name="Studio Team" color="var(--mila-tool-green)" />
+    </div>
+  );
+}`,
     cssExample: `<div class="mila-avatar mila-avatar-md" style="background: var(--mila-tool-blue);">AL</div>`,
     usage: 'Falls back to initials if src fails to load or is omitted.',
     accessibility: 'Uses role="img" with an accessible alt or name label.',
@@ -540,7 +582,20 @@ export const overlayEntries: ComponentEntry[] = [
       </>
     ),
     Demo: BadgeDemo,
-    code: `<Badge>Draft</Badge>\n<Badge variant="accent">New</Badge>\n<Badge variant="ok">Active</Badge>\n<Badge variant="warn">Pending</Badge>\n<Badge variant="err">Failed</Badge>`,
+    usageCode: `<Badge>Draft</Badge>\n<Badge variant="accent">New</Badge>\n<Badge variant="ok">Active</Badge>\n<Badge variant="warn">Pending</Badge>\n<Badge variant="err">Failed</Badge>`,
+    code: `import { Badge } from '@the-board-foundation/milaboard-design/react';
+
+export default function BadgeExample() {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+      <Badge>Draft</Badge>
+      <Badge variant="accent">New</Badge>
+      <Badge variant="ok">Active</Badge>
+      <Badge variant="warn">Pending</Badge>
+      <Badge variant="err">Failed</Badge>
+    </div>
+  );
+}`,
     cssExample: `<span class="mila-badge mila-badge-ok">Active</span>`,
     usage: 'Always communicate meaning in the badge text, not by color alone.',
     props: [
@@ -558,7 +613,38 @@ export const overlayEntries: ComponentEntry[] = [
     tokens: ['--mila-ok-bg', '--mila-warn-bg', '--mila-err-bg', '--mila-ink'],
     galleryPreview: <span className="mila-banner mila-banner-ok">Your changes have been saved.</span>,
     Demo: BannerDemo,
-    code: `<Banner variant="ok">Your changes have been saved.</Banner>\n<Banner variant="bar" actions={<Button variant="link">Retry</Button>}>Unsaved changes.</Banner>`,
+    usageCode: `<Banner variant="ok">Your changes have been saved.</Banner>\n<Banner variant="bar" actions={<Button variant="link">Retry</Button>}>Unsaved changes.</Banner>`,
+    code: `import { useState } from 'react';
+import { Banner, Button } from '@the-board-foundation/milaboard-design/react';
+
+export default function BannerExample() {
+  const [showBar, setShowBar] = useState(true);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 460 }}>
+      <Banner variant="ok">Your changes have been saved.</Banner>
+      <Banner variant="warn">Review your settings before sharing.</Banner>
+      <Banner variant="err">Could not save your changes.</Banner>
+      {showBar ? (
+        <Banner
+          variant="bar"
+          role="alert"
+          actions={
+            <Button variant="link" onClick={() => setShowBar(false)} style={{ color: 'inherit' }}>
+              Dismiss
+            </Button>
+          }
+        >
+          Unsaved changes are kept for recovery.
+        </Banner>
+      ) : (
+        <div>
+          <Button size="small" onClick={() => setShowBar(true)}>Show recovery bar</Button>
+        </div>
+      )}
+    </div>
+  );
+}`,
     cssExample: `<div class="mila-banner mila-banner-ok">Your changes have been saved.</div>`,
     usage: 'Use ok, warn, or err inside forms, and bar for full-width workspace recovery alerts.',
     accessibility: 'Add role="alert" or role="status" for dynamically inserted banners.',
@@ -584,7 +670,38 @@ export const overlayEntries: ComponentEntry[] = [
       </>
     ),
     Demo: ChipDemo,
-    code: `<Chip color="#f4511c" onRemove={handleRemove}>Urgent</Chip>`,
+    usageCode: `<Chip color="#f4511c" onRemove={handleRemove}>Urgent</Chip>`,
+    code: `import { useState } from 'react';
+import { Button, Chip } from '@the-board-foundation/milaboard-design/react';
+
+const INITIAL_TAGS = [
+  { id: '1', label: 'Urgent', color: '#f4511c' },
+  { id: '2', label: 'Review', color: '#5882f8' },
+  { id: '3', label: 'Draft', color: '#ffd14d' },
+];
+
+export default function ChipExample() {
+  const [tags, setTags] = useState(INITIAL_TAGS);
+
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+      {tags.map((tag) => (
+        <Chip
+          key={tag.id}
+          color={tag.color}
+          highlighted={tag.id === '2'}
+          removeLabel={\`Remove \${tag.label}\`}
+          onRemove={() => setTags((current) => current.filter((item) => item.id !== tag.id))}
+        >
+          {tag.label}
+        </Chip>
+      ))}
+      {tags.length < 3 && (
+        <Button size="small" onClick={() => setTags(INITIAL_TAGS)}>Restore chips</Button>
+      )}
+    </div>
+  );
+}`,
     usage: 'Automatically chooses light or dark text from any hex background using Milaboard luminance thresholds.',
     props: [
       { name: 'color', type: 'string', description: 'Optional hex background color.' },
@@ -610,7 +727,50 @@ export const overlayEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: ContextMenuDemo,
-    code: `<ContextMenu\n  menu={\n    <>\n      <MenuItem shortcut={['Ctrl', 'C']} onClick={onCopy}>Copy</MenuItem>\n      <MenuSubmenu label="Convert to">\n        <MenuItem onClick={onConvert}>Document</MenuItem>\n      </MenuSubmenu>\n      <MenuSeparator />\n      <MenuItem danger onClick={onDelete}>Move to Trash</MenuItem>\n    </>\n  }\n>\n  <div>Right-click target</div>\n</ContextMenu>`,
+    usageCode: `<ContextMenu\n  menu={\n    <>\n      <MenuItem shortcut={['Ctrl', 'C']} onClick={onCopy}>Copy</MenuItem>\n      <MenuSubmenu label="Convert to">\n        <MenuItem onClick={onConvert}>Document</MenuItem>\n      </MenuSubmenu>\n      <MenuSeparator />\n      <MenuItem danger onClick={onDelete}>Move to Trash</MenuItem>\n    </>\n  }\n>\n  <div>Right-click target</div>\n</ContextMenu>`,
+    code: `import { useState } from 'react';
+import {
+  ContextMenu,
+  MenuCheckboxItem,
+  MenuFooter,
+  MenuItem,
+  MenuSeparator,
+  MenuSubmenu,
+} from '@the-board-foundation/milaboard-design/react';
+
+export default function ContextMenuExample() {
+  const [locked, setLocked] = useState(false);
+  const [action, setAction] = useState('Right-click the box below.');
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 340 }}>
+      <ContextMenu
+        menu={
+          <>
+            <MenuItem shortcut={['Ctrl', 'C']} onClick={() => setAction('Copied item')}>Copy</MenuItem>
+            <MenuCheckboxItem checked={locked} onCheckedChange={setLocked}>
+              Lock Position
+            </MenuCheckboxItem>
+            <MenuSubmenu label="Convert to">
+              <MenuItem onClick={() => setAction('Converted to Document')}>Document</MenuItem>
+              <MenuItem onClick={() => setAction('Converted to Task list')}>Task list</MenuItem>
+            </MenuSubmenu>
+            <MenuSeparator />
+            <MenuItem danger shortcut={['Del']} onClick={() => setAction('Moved to Trash')}>
+              Move to Trash
+            </MenuItem>
+            <MenuFooter>Created 12 Nov 2026</MenuFooter>
+          </>
+        }
+      >
+        <div style={{ padding: 20, border: '1px dashed var(--mila-edge)', borderRadius: 6, textAlign: 'center' }}>
+          Right-click here to open the context menu
+        </div>
+      </ContextMenu>
+      <p className="mila-hint" role="status">{action}</p>
+    </div>
+  );
+}`,
     usage: 'Use ContextMenu to wrap a right-click surface or MenuSurface directly inside a positioned container.',
     accessibility: 'Supports ArrowUp, ArrowDown, ArrowRight, ArrowLeft, Home, End, and Escape keyboard navigation.',
     props: [
@@ -636,7 +796,34 @@ export const overlayEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: DrawerDemo,
-    code: `<Drawer open={open} onClose={() => setOpen(false)} side="right" ariaLabel="Notifications">\n  <DrawerHeader title="Notifications" onClose={() => setOpen(false)} />\n  <DrawerBody>...</DrawerBody>\n</Drawer>`,
+    usageCode: `<Drawer open={open} onClose={() => setOpen(false)} side="right" ariaLabel="Notifications">\n  <DrawerHeader title="Notifications" onClose={() => setOpen(false)} />\n  <DrawerBody>...</DrawerBody>\n</Drawer>`,
+    code: `import { useState } from 'react';
+import {
+  Button,
+  Drawer,
+  DrawerBody,
+  DrawerFooter,
+  DrawerHeader,
+} from '@the-board-foundation/milaboard-design/react';
+
+export default function DrawerExample() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="primary" onClick={() => setOpen(true)}>Open notifications</Button>
+      <Drawer open={open} onClose={() => setOpen(false)} side="right" ariaLabel="Notifications">
+        <DrawerHeader title="Notifications" onClose={() => setOpen(false)} />
+        <DrawerBody>
+          <span className="mila-hint">You have no unread notifications.</span>
+        </DrawerBody>
+        <DrawerFooter>
+          <Button size="small" onClick={() => setOpen(false)}>Close</Button>
+        </DrawerFooter>
+      </Drawer>
+    </>
+  );
+}`,
     usage: 'Use side="left" or side="right" for docked overlays, or inline when embedding a panel inside layout frames.',
     accessibility: 'Closes on Escape and backdrop click when used as an overlay.',
     props: [
@@ -662,7 +849,24 @@ export const overlayEntries: ComponentEntry[] = [
       </span>
     ),
     Demo: KbdDemo,
-    code: `<Kbd>Ctrl</Kbd>\n<ShortcutHint keys={['Z', 'or', 'Ctrl', '+']} />`,
+    usageCode: `<Kbd>Ctrl</Kbd>\n<ShortcutHint keys={['Z', 'or', 'Ctrl', '+']} />`,
+    code: `import { Kbd, ShortcutHint } from '@the-board-foundation/milaboard-design/react';
+
+export default function KbdExample() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Kbd>Ctrl</Kbd>
+        <Kbd>Shift</Kbd>
+        <Kbd>D</Kbd>
+      </div>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+        <ShortcutHint keys={['Z', 'or', 'Ctrl', '+']} />
+        <ShortcutHint variant="subtle" keys={['Ctrl', 'K']} />
+      </div>
+    </div>
+  );
+}`,
     usage: 'Use Kbd for standalone keys and ShortcutHint for sequences. Pass variant="subtle" inside menus.',
     props: [
       { name: 'variant', type: `'default' | 'subtle'`, defaultValue: `'default'`, description: 'Bordered or flat menu badge style.' },
@@ -686,7 +890,47 @@ export const overlayEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: MediaViewerDemo,
-    code: `<MediaViewer\n  open={open}\n  onClose={() => setOpen(false)}\n  src={url}\n  alt={title}\n  canNavigate\n  onNavigate={step}\n/>`,
+    usageCode: `<MediaViewer\n  open={open}\n  onClose={() => setOpen(false)}\n  src={url}\n  alt={title}\n  canNavigate\n  onNavigate={step}\n/>`,
+    code: `import { useState } from 'react';
+import { Button, MediaViewer } from '@the-board-foundation/milaboard-design/react';
+
+const SLIDES = [
+  { title: 'Board layout', caption: 'Card grid overview', color: '#5882f8' },
+  { title: 'Color palette', caption: 'Neutral grays and orange accent', color: '#f4511c' },
+];
+
+export default function MediaViewerExample() {
+  const [index, setIndex] = useState(0);
+  const [open, setOpen] = useState(false);
+  const slide = SLIDES[index];
+  const step = (delta: -1 | 1) => setIndex((current) => (current + delta + SLIDES.length) % SLIDES.length);
+
+  return (
+    <>
+      <MediaViewer
+        open
+        inline
+        title={slide.title}
+        caption={slide.caption}
+        canNavigate
+        onNavigate={step}
+        toolbar={<Button size="small" variant="ghost" style={{ color: '#fff' }} onClick={() => setOpen(true)}>Fullscreen</Button>}
+      >
+        <div style={{ width: 260, height: 120, borderRadius: 6, background: slide.color }} />
+      </MediaViewer>
+      <MediaViewer
+        open={open}
+        onClose={() => setOpen(false)}
+        title={slide.title}
+        caption={slide.caption}
+        canNavigate
+        onNavigate={step}
+      >
+        <div style={{ width: 320, height: 180, borderRadius: 8, background: slide.color }} />
+      </MediaViewer>
+    </>
+  );
+}`,
     usage: 'Pass src for simple images or children for custom PDF and crop previews. Enable canNavigate for previous/next arrows.',
     accessibility: 'Supports Escape to close and Left/Right arrows to step through slides when fullscreen.',
     props: [
@@ -713,7 +957,39 @@ export const overlayEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: ModalDemo,
-    code: `<Modal open={open} onClose={() => setOpen(false)} ariaLabelledBy="modal-title">\n  {(requestClose) => (\n    <>\n      <ModalHeader title="Delete board" titleId="modal-title" onClose={requestClose} />\n      <ModalBody>Confirm action.</ModalBody>\n      <ModalFooter>\n        <Button onClick={requestClose}>Cancel</Button>\n        <Button variant="danger" onClick={requestClose}>Delete</Button>\n      </ModalFooter>\n    </>\n  )}\n</Modal>`,
+    usageCode: `<Modal open={open} onClose={() => setOpen(false)} ariaLabelledBy="modal-title">\n  {(requestClose) => (\n    <>\n      <ModalHeader title="Delete board" titleId="modal-title" onClose={requestClose} />\n      <ModalBody>Confirm action.</ModalBody>\n      <ModalFooter>\n        <Button onClick={requestClose}>Cancel</Button>\n        <Button variant="danger" onClick={requestClose}>Delete</Button>\n      </ModalFooter>\n    </>\n  )}\n</Modal>`,
+    code: `import { useState } from 'react';
+import {
+  Button,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+} from '@the-board-foundation/milaboard-design/react';
+
+export default function ModalExample() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="primary" onClick={() => setOpen(true)}>Open modal</Button>
+      <Modal open={open} onClose={() => setOpen(false)} ariaLabelledBy="delete-board-title" size="sm">
+        {(requestClose) => (
+          <>
+            <ModalHeader title="Delete board" titleId="delete-board-title" onClose={requestClose} />
+            <ModalBody>
+              <p className="mila-hint">This action moves the board and all its cards to Trash.</p>
+            </ModalBody>
+            <ModalFooter>
+              <Button onClick={requestClose}>Cancel</Button>
+              <Button variant="danger" onClick={requestClose}>Move to Trash</Button>
+            </ModalFooter>
+          </>
+        )}
+      </Modal>
+    </>
+  );
+}`,
     usage: 'Pass a render function to trigger exit animations via requestClose from inner buttons.',
     accessibility: 'Traps Tab focus inside visible controls, restores prior focus on close, and closes on Escape unless closeOnEscape is false.',
     props: [
@@ -739,7 +1015,36 @@ export const overlayEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: PopoverDemo,
-    code: `<Popover open={open} onClose={() => setOpen(false)} anchorRef={triggerRef} caret>\n  <div className="mila-section">Popover content</div>\n</Popover>`,
+    usageCode: `<Popover open={open} onClose={() => setOpen(false)} anchorRef={triggerRef} caret>\n  <div className="mila-section">Popover content</div>\n</Popover>`,
+    code: `import { useRef, useState } from 'react';
+import { Button, Popover } from '@the-board-foundation/milaboard-design/react';
+
+export default function PopoverExample() {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  return (
+    <>
+      <Button ref={triggerRef} onClick={() => setOpen((current) => !current)}>
+        {open ? 'Hide popover' : 'Show popover'}
+      </Button>
+      <Popover
+        open={open}
+        onClose={() => setOpen(false)}
+        anchorRef={triggerRef}
+        placement="bottom-center"
+        caret
+        ariaLabel="Share options"
+      >
+        <div className="mila-section" style={{ width: 220 }}>
+          <span className="mila-label">Board role</span>
+          <span className="mila-hint">Editors can add and arrange items.</span>
+          <Button size="small" variant="primary" onClick={() => setOpen(false)}>Done</Button>
+        </div>
+      </Popover>
+    </>
+  );
+}`,
     usage: 'Automatically flips and clamps inside viewport edges and updates caret direction via data-side.',
     accessibility: 'Closes on Escape and pointer presses outside the popover and anchor.',
     props: [
@@ -766,7 +1071,41 @@ export const overlayEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: ProgressDemo,
-    code: `<Progress value={64} label="Upload progress" />\n<UploadQueue items={uploads} onRetry={retryUpload} onCancel={cancelUpload} />`,
+    usageCode: `<Progress value={64} label="Upload progress" />\n<UploadQueue items={uploads} onRetry={retryUpload} onCancel={cancelUpload} />`,
+    code: `import { useState } from 'react';
+import { Button, Progress, UploadQueue, type UploadQueueItem } from '@the-board-foundation/milaboard-design/react';
+
+const INITIAL_UPLOADS: UploadQueueItem[] = [
+  { id: '1', name: 'wireframe-v2.png', status: 'uploading', progress: 64 },
+  { id: '2', name: 'brand-notes.pdf', status: 'queued' },
+  { id: '3', name: 'large-export.zip', status: 'error', error: 'File exceeds upload limit.' },
+];
+
+export default function ProgressExample() {
+  const [items, setItems] = useState<UploadQueueItem[]>(INITIAL_UPLOADS);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 340 }}>
+      <Progress value={64} label="Upload progress" />
+      <Progress indeterminate label="Processing" />
+      {items.length > 0 ? (
+        <UploadQueue
+          inline
+          items={items}
+          onRetry={(id) =>
+            setItems((current) =>
+              current.map((item) => (item.id === id ? { ...item, status: 'uploading', progress: 30, error: undefined } : item)),
+            )
+          }
+          onCancel={(id) => setItems((current) => current.filter((item) => item.id !== id))}
+          onDismiss={() => setItems([])}
+        />
+      ) : (
+        <Button size="small" onClick={() => setItems(INITIAL_UPLOADS)}>Reset queue</Button>
+      )}
+    </div>
+  );
+}`,
     usage: 'Use Progress for single progress bars and UploadQueue for concurrent file uploads with retry and cancel actions.',
     accessibility: 'Uses role="progressbar" with aria-valuemin, aria-valuemax, and aria-valuenow.',
     props: [
@@ -793,7 +1132,55 @@ export const overlayEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: SearchPaletteDemo,
-    code: `<SearchPalette\n  inline\n  query={query}\n  onQueryChange={setQuery}\n  groups={groups}\n  onSelect={(group, match) => openResult(group, match)}\n/>`,
+    usageCode: `<SearchPalette\n  inline\n  query={query}\n  onQueryChange={setQuery}\n  groups={groups}\n  onSelect={(group, match) => openResult(group, match)}\n/>`,
+    code: `import { useState } from 'react';
+import { SearchPalette, type SearchGroup } from '@the-board-foundation/milaboard-design/react';
+
+const GROUPS: SearchGroup[] = [
+  {
+    id: 'board-1',
+    title: 'Product Roadmap',
+    meta: '4 cards',
+    color: '#5882f8',
+    matches: [{ id: 'm1', label: 'Q4 Launch Plan', snippet: 'Share public board link.' }],
+  },
+  {
+    id: 'board-2',
+    title: 'Brand Guidelines',
+    meta: '9 cards',
+    color: '#f4511c',
+    matches: [{ id: 'm2', label: 'Typography scale', snippet: 'Inter UI and Georgia.' }],
+  },
+];
+
+export default function SearchPaletteExample() {
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState('Type to filter or press Arrow keys.');
+  const trimmed = query.trim().toLowerCase();
+
+  const filtered = GROUPS.map<SearchGroup | null>((group) => {
+    const matches = (group.matches || []).filter(
+      (match) => !trimmed || match.label.toLowerCase().includes(trimmed),
+    );
+    return !trimmed || group.title.toLowerCase().includes(trimmed) || matches.length > 0
+      ? { ...group, matches }
+      : null;
+  }).filter((item): item is SearchGroup => item !== null);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 460 }}>
+      <SearchPalette
+        inline
+        query={query}
+        onQueryChange={setQuery}
+        groups={filtered}
+        statusLabel={trimmed ? \`\${filtered.length} boards\` : 'Recently viewed'}
+        onSelect={(group, match) => setSelected(match ? match.label : group.title)}
+      />
+      <p className="mila-hint" role="status">{selected}</p>
+    </div>
+  );
+}`,
     usage: 'Scrolls highlighted rows into view during ArrowUp and ArrowDown navigation.',
     accessibility: 'Links combobox input and listbox rows with aria-controls and aria-activedescendant.',
     props: [
@@ -819,7 +1206,22 @@ export const overlayEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: SpinnerDemo,
-    code: `<Spinner size="md" label="Loading boards" />\n<Button disabled><Spinner size="sm" /> Saving...</Button>`,
+    usageCode: `<Spinner size="md" label="Loading boards" />\n<Button disabled><Spinner size="sm" /> Saving...</Button>`,
+    code: `import { Button, Spinner } from '@the-board-foundation/milaboard-design/react';
+
+export default function SpinnerExample() {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+      <Spinner size="sm" label="Loading small" />
+      <Spinner size="md" label="Loading medium" />
+      <Spinner size="lg" label="Loading large" />
+      <Button disabled>
+        <Spinner size="sm" />
+        Saving...
+      </Button>
+    </div>
+  );
+}`,
     usage: 'Pass label when Spinner stands alone. Omit label inside labeled buttons so screen readers do not announce duplicate text.',
     props: [
       { name: 'size', type: `'sm' | 'md' | 'lg'`, defaultValue: `'md'`, description: 'Diameter of the spinner.' },
@@ -844,7 +1246,34 @@ export const overlayEntries: ComponentEntry[] = [
       </div>
     ),
     Demo: ToastDemo,
-    code: `<Toast open={open} message="Saved to Home." copyValue={url} onDismiss={() => setOpen(false)} />`,
+    usageCode: `<Toast open={open} message="Saved to Home." copyValue={url} onDismiss={() => setOpen(false)} />`,
+    code: `import { useState } from 'react';
+import { Button, Toast } from '@the-board-foundation/milaboard-design/react';
+
+export default function ToastExample() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 460 }}>
+      <Toast
+        open
+        inline
+        message="Board link ready."
+        copyValue="https://milaboard.org/home"
+      />
+      <div>
+        <Button size="small" onClick={() => setOpen(true)}>Show floating toast</Button>
+      </div>
+      <Toast
+        open={open}
+        message="Saved to Home."
+        actionLabel="Undo"
+        onAction={() => setOpen(false)}
+        onDismiss={() => setOpen(false)}
+      />
+    </div>
+  );
+}`,
     usage: 'When copyValue is passed, Toast renders a selectable URL input beside a copy button.',
     accessibility: 'Uses role="status" so announcements do not interrupt current user typing.',
     props: [
@@ -866,7 +1295,21 @@ export const overlayEntries: ComponentEntry[] = [
     tokens: ['--mila-tooltip-bg', '--mila-tooltip-fg', '--mila-z-tooltip'],
     galleryPreview: <span className="mila-tooltip gallery-tooltip">Search all boards</span>,
     Demo: TooltipDemo,
-    code: `<Tooltip content="Search all boards (Ctrl + F)">\n  <Button>Search</Button>\n</Tooltip>`,
+    usageCode: `<Tooltip content="Search all boards (Ctrl + F)">\n  <Button>Search</Button>\n</Tooltip>`,
+    code: `import { Button, Tooltip } from '@the-board-foundation/milaboard-design/react';
+
+export default function TooltipExample() {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+      <Tooltip content="Search all boards (Ctrl + F)">
+        <Button>Hover or focus me</Button>
+      </Tooltip>
+      <Tooltip content="Zoom to fit all cards" delay={120}>
+        <Button variant="ghost">Fit board</Button>
+      </Tooltip>
+    </div>
+  );
+}`,
     usage: 'Wrap a single focusable child element. Tooltip flips above or below based on viewport space.',
     accessibility: 'Links tooltip text via aria-describedby and hides on Escape or blur.',
     props: [
