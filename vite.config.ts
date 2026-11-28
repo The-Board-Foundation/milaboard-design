@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const pages = ['introduction', 'installation', 'color', 'typography', 'button', 'input', 'select', 'textarea', 'badge', 'banner'];
+const pages = ['introduction', 'installation', 'color', 'typography', 'button', 'input', 'select', 'textarea', 'badge', 'banner', 'panel', 'tabs', 'segmented-control', 'row', 'divider'];
 
 export default defineConfig({
   base: './',
