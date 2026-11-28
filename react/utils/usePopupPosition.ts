@@ -10,6 +10,8 @@ export type PopupPlacement =
   | 'right-start'
   | 'left-start';
 
+export type PopupSide = 'bottom' | 'top' | 'right' | 'left';
+
 export interface UsePopupPositionOptions {
   open?: boolean;
   popupRef: RefObject<HTMLElement | null>;
@@ -44,25 +46,47 @@ export function usePopupPosition({
 
       let left = x;
       let top = y;
+      let resolvedSide: PopupSide = placement.startsWith('top')
+        ? 'top'
+        : placement === 'right-start'
+          ? 'right'
+          : placement === 'left-start'
+            ? 'left'
+            : 'bottom';
 
       if (anchor) {
         if (placement === 'right-start') {
           left = anchor.right + gap;
           top = anchor.top + topOffset;
-          if (left + bounds.width > window.innerWidth - 8) left = anchor.left - gap - bounds.width;
+          resolvedSide = 'right';
+          if (left + bounds.width > window.innerWidth - 8) {
+            left = anchor.left - gap - bounds.width;
+            resolvedSide = 'left';
+          }
         } else if (placement === 'left-start') {
           left = anchor.left - gap - bounds.width;
           top = anchor.top + topOffset;
-          if (left < 8) left = anchor.right + gap;
+          resolvedSide = 'left';
+          if (left < 8) {
+            left = anchor.right + gap;
+            resolvedSide = 'right';
+          }
         } else {
           const isTop = placement.startsWith('top');
           top = isTop ? anchor.top - gap - bounds.height : anchor.bottom + gap;
+          resolvedSide = isTop ? 'top' : 'bottom';
           if (!isTop && top + bounds.height > window.innerHeight - 8) {
             const flipped = anchor.top - gap - bounds.height;
-            if (flipped >= 8) top = flipped;
+            if (flipped >= 8) {
+              top = flipped;
+              resolvedSide = 'top';
+            }
           } else if (isTop && top < 8) {
             const flipped = anchor.bottom + gap;
-            if (flipped + bounds.height <= window.innerHeight - 8) top = flipped;
+            if (flipped + bounds.height <= window.innerHeight - 8) {
+              top = flipped;
+              resolvedSide = 'bottom';
+            }
           }
 
           if (placement.endsWith('end')) left = anchor.right - bounds.width;
@@ -71,6 +95,7 @@ export function usePopupPosition({
         }
       }
 
+      popup.dataset.side = resolvedSide;
       popup.style.left = `${Math.max(8, Math.min(left, maxLeft))}px`;
       popup.style.top = `${Math.max(8, Math.min(top, maxTop))}px`;
     };

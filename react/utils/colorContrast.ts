@@ -1,6 +1,6 @@
 function toLinearChannel(channel: number): number {
   const srgb = channel / 255;
-  return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
 }
 
 export function getContrastForeground(hexColor?: string | null): string {
@@ -15,5 +15,5 @@ export function getContrastForeground(hexColor?: string | null): string {
   const g = Number.parseInt(full.slice(2, 4), 16);
   const b = Number.parseInt(full.slice(4, 6), 16);
   const luminance = 0.2126 * toLinearChannel(r) + 0.7152 * toLinearChannel(g) + 0.0722 * toLinearChannel(b);
-  return luminance > 0.42 ? '#323b4a' : '#ffffff';
+  return luminance <= 0.29 ? '#ffffff' : '#323b4a';
 }

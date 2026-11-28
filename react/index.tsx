@@ -60,10 +60,15 @@ export {
 
 export {
   Checkbox,
+  ChoiceCard,
   ColorPicker,
   CopyButton,
   CopyField,
   DEFAULT_COLOR_PRESETS,
+  Dropzone,
+  ITEM_ACCENT_PRESETS,
+  NOTE_HIGHLIGHT_COLORS,
+  NOTE_TEXT_COLORS,
   SegmentedControl,
   Slider,
   Switch,
@@ -71,12 +76,15 @@ export {
   TabList,
   TabPanel,
   Tabs,
+  TextMarkPalette,
   ToggleIndicator,
   type CheckboxProps,
+  type ChoiceCardProps,
   type ColorPickerProps,
   type ColorPreset,
   type CopyButtonProps,
   type CopyFieldProps,
+  type DropzoneProps,
   type SegmentedControlProps,
   type SegmentedOption,
   type SliderProps,
@@ -85,10 +93,17 @@ export {
   type TabPanelProps,
   type TabProps,
   type TabsProps,
+  type TextMarkPaletteProps,
   type ToggleIndicatorProps,
 } from './components/controls';
 
 export {
+  Drawer,
+  DrawerBody,
+  DrawerFooter,
+  DrawerHeader,
+  MediaNavigation,
+  MediaViewer,
   Modal,
   ModalBody,
   ModalFooter,
@@ -96,7 +111,13 @@ export {
   Popover,
   Toast,
   Tooltip,
+  type DrawerHeaderProps,
+  type DrawerProps,
+  type DrawerSide,
+  type MediaNavigationProps,
+  type MediaViewerProps,
   type ModalHeaderProps,
+  type ModalLayer,
   type ModalProps,
   type ModalSize,
   type PopoverProps,
@@ -129,15 +150,47 @@ export {
 export {
   AccountMenu,
   Avatar,
+  DEFAULT_EMOJI_GROUPS,
+  EmojiPicker,
+  Progress,
   SearchPalette,
+  UploadQueue,
   type AccountAction,
   type AccountMenuProps,
   type AvatarProps,
   type AvatarSize,
+  type EmojiEntry,
+  type EmojiGroup,
+  type EmojiPickerProps,
+  type ProgressProps,
   type SearchGroup,
   type SearchMatch,
   type SearchPaletteProps,
+  type UploadQueueItem,
+  type UploadQueueProps,
 } from './components/composite';
+
+export {
+  CanvasScrollbars,
+  Card,
+  CardBody,
+  CardFooter,
+  CardHeader,
+  ColorSwatchCard,
+  EmptyState,
+  PreferenceRow,
+  SettingRow,
+  TopBar,
+  TopBarButton,
+  type CanvasScrollbarsProps,
+  type CardProps,
+  type ColorSwatchCardProps,
+  type EmptyStateProps,
+  type PreferenceRowProps,
+  type SettingRowProps,
+  type TopBarButtonProps,
+  type TopBarProps,
+} from './components/surfaces';
 
 export {
   isValidCalendarDate,
@@ -146,4 +199,5 @@ export {
   type CalendarMonth,
 } from './utils/calendarDate';
 export { getContrastForeground } from './utils/colorContrast';
-export { type PopupPlacement } from './utils/usePopupPosition';
+export { focusFirstMenuControl, handleContextMenuKeyDown, type ContextMenuKeyOptions } from './utils/menuKeyboard';
+export { usePopupPosition, type PopupPlacement, type PopupSide, type UsePopupPositionOptions } from './utils/usePopupPosition';

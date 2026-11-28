@@ -171,6 +171,7 @@ export function MenuSubmenu({
 }: MenuSubmenuProps) {
   const generatedId = useId();
   const menuId = id || generatedId;
+  const outerClose = useContext(MenuCloseContext);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const popupRef = useRef<HTMLDivElement | null>(null);
   const closeTimer = useRef<number | null>(null);
@@ -219,29 +220,36 @@ export function MenuSubmenu({
     }
   }, [open]);
 
+  const closeAll = () => {
+    close(false);
+    outerClose?.();
+  };
+
   const submenuNode = open ? (
-    <MenuSurface
-      ref={popupRef}
-      id={menuId}
-      ariaLabelledBy={`${menuId}-trigger`}
-      style={{ position: 'fixed', zIndex: 'var(--mila-z-menu)', width: 220 }}
-      onPointerEnter={cancelClose}
-      onPointerLeave={scheduleClose}
-      onPointerDown={event => event.stopPropagation()}
-      onClick={event => event.stopPropagation()}
-      onBlur={handleBlur}
-      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key === 'ArrowLeft') {
-          event.preventDefault();
-          event.stopPropagation();
-          close(true);
-          return;
-        }
-        handleContextMenuKeyDown(event, popupRef.current, { onClose: () => close(true), onTab: () => close(true) });
-      }}
-    >
-      {children}
-    </MenuSurface>
+    <MenuCloseContext.Provider value={closeAll}>
+      <MenuSurface
+        ref={popupRef}
+        id={menuId}
+        ariaLabelledBy={`${menuId}-trigger`}
+        style={{ position: 'fixed', zIndex: 'var(--mila-z-menu)', width: 220 }}
+        onPointerEnter={cancelClose}
+        onPointerLeave={scheduleClose}
+        onPointerDown={event => event.stopPropagation()}
+        onClick={event => event.stopPropagation()}
+        onBlur={handleBlur}
+        onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+          if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            event.stopPropagation();
+            close(true);
+            return;
+          }
+          handleContextMenuKeyDown(event, popupRef.current, { onClose: () => close(true), onTab: () => close(true) });
+        }}
+      >
+        {children}
+      </MenuSurface>
+    </MenuCloseContext.Provider>
   ) : null;
 
   return (

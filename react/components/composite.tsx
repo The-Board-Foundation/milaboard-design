@@ -206,7 +206,7 @@ export function AccountMenu({
                   type="file"
                   accept={accept}
                   aria-label="Upload profile photo"
-                  className="hidden"
+                  className="mila-account-file"
                   tabIndex={-1}
                   onChange={(event) => {
                     const file = event.currentTarget.files?.[0];
@@ -299,6 +299,7 @@ export function SearchPalette({
   const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false);
   const panelRef = useRef<HTMLElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const resultsRef = useRef<HTMLDivElement | null>(null);
 
   const isControlled = query !== undefined;
   const activeQuery = isControlled ? query : internalQuery;
@@ -314,6 +315,12 @@ export function SearchPalette({
   const boundedIndex = selectableRows.length > 0
     ? Math.max(0, Math.min(selectedIndex, selectableRows.length - 1))
     : -1;
+
+  useEffect(() => {
+    if (!hasKeyboardFocus || boundedIndex < 0) return;
+    const row = resultsRef.current?.querySelector(`[id="${listboxId}-row-${boundedIndex}"]`);
+    if (row instanceof HTMLElement) row.scrollIntoView({ block: 'nearest' });
+  }, [boundedIndex, hasKeyboardFocus, listboxId]);
 
   useEffect(() => {
     if (!open || inline) return undefined;
@@ -420,7 +427,7 @@ export function SearchPalette({
 
       {statusLabel !== undefined && <div className="mila-search-status">{statusLabel}</div>}
 
-      <div id={listboxId} role="listbox" aria-label="Search results" className="mila-search-results">
+      <div ref={resultsRef} id={listboxId} role="listbox" aria-label="Search results" className="mila-search-results">
         {loading && <p className="mila-search-empty">Searching...</p>}
         {!loading && error && <p role="alert" className="mila-search-error">{error}</p>}
         {!loading && !error && groups.length === 0 && <p className="mila-search-empty">{emptyMessage}</p>}
@@ -476,4 +483,356 @@ export function SearchPalette({
   );
 
   return !inline && portal && typeof document !== 'undefined' ? createPortal(paletteNode, document.body) : paletteNode;
+}
+
+export type ProgressProps = {
+  value?: number | null;
+  max?: number;
+  label?: string;
+  indeterminate?: boolean;
+  className?: string;
+};
+
+export function Progress({
+  value = 0,
+  max = 100,
+  label,
+  indeterminate = false,
+  className = '',
+}: ProgressProps) {
+  const safeMax = max > 0 ? max : 100;
+  const isIndeterminate = indeterminate || value === null;
+  const numericValue = isIndeterminate ? 0 : Math.max(0, Math.min(safeMax, value));
+  const percent = (numericValue / safeMax) * 100;
+
+  return (
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={safeMax}
+      aria-valuenow={isIndeterminate ? undefined : numericValue}
+      className={`mila-progress ${className}`.trim()}
+    >
+      <div
+        className={`mila-progress-bar ${isIndeterminate ? 'mila-progress-indeterminate' : ''}`.trim()}
+        style={isIndeterminate ? undefined : { width: `${percent}%` }}
+      />
+    </div>
+  );
+}
+
+export interface UploadQueueItem {
+  id: string;
+  name: string;
+  status: 'queued' | 'uploading' | 'error' | 'complete' | 'cancelled';
+  progress?: number;
+  error?: string;
+}
+
+export type UploadQueueProps = {
+  items: readonly UploadQueueItem[];
+  onCancel?: (id: string) => void;
+  onRetry?: (id: string) => void;
+  onDismiss?: () => void;
+  title?: string;
+  inline?: boolean;
+  open?: boolean;
+  portal?: boolean;
+  className?: string;
+};
+
+export function UploadQueue({
+  items,
+  onCancel,
+  onRetry,
+  onDismiss,
+  title = 'File uploads',
+  inline = false,
+  open = true,
+  portal = false,
+  className = '',
+}: UploadQueueProps) {
+  const active = items.filter(item => item.status !== 'complete' && item.status !== 'cancelled');
+  if (!open || !active.length) return null;
+
+  const node = (
+    <section
+      aria-label={title}
+      className={`mila-upload-queue ${inline ? '' : 'mila-upload-queue-floating'} ${className}`.trim()}
+    >
+      <header className="mila-upload-header">
+        <h2>{title}</h2>
+        {onDismiss && (
+          <button type="button" className="mila-modal-close" aria-label="Dismiss uploads" onClick={onDismiss}>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+            </svg>
+          </button>
+        )}
+      </header>
+      <ul className="mila-upload-list">
+        {active.map(item => (
+          <li key={item.id} className="mila-upload-item">
+            <div className="mila-upload-item-row">
+              <span className="mila-upload-name" title={item.name}>{item.name}</span>
+              {item.status === 'error' && onRetry && (
+                <button type="button" className="mila-btn-link" onClick={() => onRetry(item.id)}>Retry</button>
+              )}
+              {(item.status === 'queued' || item.status === 'uploading') && onCancel && (
+                <button type="button" className="mila-btn-link" onClick={() => onCancel(item.id)}>Cancel</button>
+              )}
+            </div>
+            {item.status === 'uploading' && (
+              <Progress value={item.progress ?? 0} label={`Uploading ${item.name}`} />
+            )}
+            {item.status === 'queued' && <span className="mila-upload-meta">Waiting to upload</span>}
+            {item.status === 'uploading' && <span className="mila-upload-meta">Uploading {Math.round(item.progress ?? 0)}%</span>}
+            {item.status === 'error' && item.error && (
+              <p role="alert" className="mila-upload-error">{item.error}</p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+
+  return !inline && portal && typeof document !== 'undefined' ? createPortal(node, document.body) : node;
+}
+
+export interface EmojiEntry {
+  emoji: string;
+  label: string;
+  keywords?: string;
+  supportsTone?: boolean;
+}
+
+export interface EmojiGroup {
+  id: string;
+  label: string;
+  entries: readonly EmojiEntry[];
+}
+
+export const DEFAULT_EMOJI_GROUPS: readonly EmojiGroup[] = [
+  {
+    id: 'smileys',
+    label: 'Smileys',
+    entries: [
+      { emoji: '😀', label: 'Grinning face', keywords: 'happy smile' },
+      { emoji: '😊', label: 'Smiling face', keywords: 'warm happy' },
+      { emoji: '🤔', label: 'Thinking face', keywords: 'question ponder' },
+      { emoji: '😍', label: 'Heart eyes', keywords: 'love like' },
+      { emoji: '🥳', label: 'Partying face', keywords: 'celebrate' },
+      { emoji: '😎', label: 'Sunglasses', keywords: 'cool' },
+      { emoji: '😅', label: 'Sweat smile', keywords: 'nervous relief' },
+      { emoji: '🤩', label: 'Star struck', keywords: 'excited' },
+    ],
+  },
+  {
+    id: 'gestures',
+    label: 'Gestures',
+    entries: [
+      { emoji: '👍', label: 'Thumbs up', keywords: 'approve ok yes', supportsTone: true },
+      { emoji: '👎', label: 'Thumbs down', keywords: 'no dislike', supportsTone: true },
+      { emoji: '👏', label: 'Clapping hands', keywords: 'applause', supportsTone: true },
+      { emoji: '🙌', label: 'Raising hands', keywords: 'celebrate', supportsTone: true },
+      { emoji: '👋', label: 'Waving hand', keywords: 'hello', supportsTone: true },
+      { emoji: '🙏', label: 'Folded hands', keywords: 'thanks please', supportsTone: true },
+      { emoji: '✍️', label: 'Writing hand', keywords: 'note write', supportsTone: true },
+      { emoji: '👀', label: 'Eyes', keywords: 'look review' },
+    ],
+  },
+  {
+    id: 'objects',
+    label: 'Objects',
+    entries: [
+      { emoji: '📌', label: 'Pushpin', keywords: 'pin board' },
+      { emoji: '📝', label: 'Memo', keywords: 'note write' },
+      { emoji: '🎨', label: 'Artist palette', keywords: 'design color' },
+      { emoji: '📁', label: 'File folder', keywords: 'directory' },
+      { emoji: '💡', label: 'Light bulb', keywords: 'idea' },
+      { emoji: '🔥', label: 'Fire', keywords: 'hot priority' },
+      { emoji: '🚀', label: 'Rocket', keywords: 'launch ship' },
+      { emoji: '🎯', label: 'Target', keywords: 'goal' },
+    ],
+  },
+  {
+    id: 'symbols',
+    label: 'Symbols',
+    entries: [
+      { emoji: '⚠️', label: 'Warning', keywords: 'alert caution' },
+      { emoji: '✅', label: 'Check mark', keywords: 'done complete' },
+      { emoji: '❌', label: 'Cross mark', keywords: 'error cancel' },
+      { emoji: 'ℹ️', label: 'Information', keywords: 'info note' },
+      { emoji: '⭐', label: 'Star', keywords: 'favorite' },
+      { emoji: '💬', label: 'Speech balloon', keywords: 'comment' },
+      { emoji: '🔒', label: 'Locked', keywords: 'private security' },
+      { emoji: '🔗', label: 'Link', keywords: 'url share' },
+    ],
+  },
+];
+
+const SKIN_TONES = [
+  { tone: '', label: 'Default skin tone' },
+  { tone: '🏻', label: 'Light skin tone' },
+  { tone: '🏼', label: 'Medium-light skin tone' },
+  { tone: '🏽', label: 'Medium skin tone' },
+  { tone: '🏾', label: 'Medium-dark skin tone' },
+  { tone: '🏿', label: 'Dark skin tone' },
+] as const;
+
+function applyEmojiTone(entry: EmojiEntry, tone: string): string {
+  if (!tone || !entry.supportsTone) return entry.emoji;
+  if (entry.emoji.endsWith('\uFE0F')) return `${entry.emoji.slice(0, -1)}${tone}`;
+  return `${entry.emoji}${tone}`;
+}
+
+export type EmojiPickerProps = {
+  groups?: readonly EmojiGroup[];
+  defaultRecents?: readonly string[];
+  selectedEmoji?: string | null;
+  onSelect?: (emoji: string) => void;
+  onClose?: () => void;
+  showSkinTones?: boolean;
+  ariaLabel?: string;
+  className?: string;
+};
+
+export function EmojiPicker({
+  groups = DEFAULT_EMOJI_GROUPS,
+  defaultRecents = ['👍', '💡', '⚠️', '📌', '✅', '🎨'],
+  selectedEmoji = null,
+  onSelect,
+  onClose,
+  showSkinTones = true,
+  ariaLabel = 'Choose an emoji',
+  className = '',
+}: EmojiPickerProps) {
+  const [query, setQuery] = useState('');
+  const [tone, setTone] = useState('');
+  const [recents, setRecents] = useState<string[]>(() => [...defaultRecents]);
+  const [activeCategory, setActiveCategory] = useState('frequent');
+
+  const allByEmoji = useMemo(() => {
+    const map = new Map<string, EmojiEntry>();
+    for (const group of groups) {
+      for (const entry of group.entries) map.set(entry.emoji, entry);
+    }
+    return map;
+  }, [groups]);
+
+  const normalized = query.trim().toLowerCase();
+
+  const visibleGroups = useMemo(() => {
+    const frequentEntries = recents
+      .map(emoji => allByEmoji.get(emoji) ?? { emoji, label: emoji })
+      .filter(entry => !normalized || `${entry.label} ${entry.keywords || ''}`.toLowerCase().includes(normalized));
+
+    const result: EmojiGroup[] = [];
+    if (frequentEntries.length > 0) {
+      result.push({ id: 'frequent', label: 'Frequently used', entries: frequentEntries });
+    }
+    for (const group of groups) {
+      const entries = group.entries.filter(
+        entry => !normalized || `${entry.label} ${entry.keywords || ''}`.toLowerCase().includes(normalized),
+      );
+      if (entries.length > 0) result.push({ id: group.id, label: group.label, entries });
+    }
+    return result;
+  }, [allByEmoji, groups, normalized, recents]);
+
+  const pickEmoji = (entry: EmojiEntry) => {
+    const chosen = applyEmojiTone(entry, tone);
+    setRecents(current => [entry.emoji, ...current.filter(item => item !== entry.emoji)].slice(0, 8));
+    onSelect?.(chosen);
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-label={ariaLabel}
+      className={`mila-emoji-picker ${className}`.trim()}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && onClose) {
+          event.preventDefault();
+          event.stopPropagation();
+          onClose();
+        }
+      }}
+    >
+      <div className="mila-emoji-sidebar">
+        <div className="mila-emoji-categories" role="navigation" aria-label="Emoji categories">
+          {visibleGroups.map(group => (
+            <button
+              key={group.id}
+              type="button"
+              data-active={activeCategory === group.id ? 'true' : undefined}
+              className="mila-emoji-cat-btn"
+              onClick={() => {
+                setActiveCategory(group.id);
+                document.getElementById(`mila-emoji-group-${group.id}`)?.scrollIntoView({ block: 'start' });
+              }}
+            >
+              {group.label}
+            </button>
+          ))}
+        </div>
+
+        {showSkinTones && (
+          <div className="mila-emoji-tones" role="group" aria-label="Skin tone">
+            {SKIN_TONES.map(option => (
+              <button
+                key={option.label}
+                type="button"
+                aria-label={option.label}
+                title={option.label}
+                aria-pressed={tone === option.tone}
+                className="mila-emoji-tone-btn"
+                onClick={() => setTone(option.tone)}
+              >
+                {option.tone ? `✋${option.tone}` : '✋'}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="mila-emoji-main">
+        <input
+          type="search"
+          aria-label="Search emojis"
+          placeholder="Search emojis..."
+          value={query}
+          onChange={event => setQuery(event.currentTarget.value)}
+          className="mila-input mila-emoji-search"
+        />
+        <div className="mila-emoji-results">
+          {visibleGroups.length === 0 && <p className="mila-search-empty">No emojis found.</p>}
+          {visibleGroups.map(group => (
+            <section key={group.id} id={`mila-emoji-group-${group.id}`} aria-label={group.label}>
+              <h3 className="mila-emoji-group-title">{group.label}</h3>
+              <div className="mila-emoji-grid">
+                {group.entries.map((entry, index) => {
+                  const rendered = group.id === 'frequent' ? entry.emoji : applyEmojiTone(entry, tone);
+                  return (
+                    <button
+                      key={`${group.id}-${entry.emoji}-${index}`}
+                      type="button"
+                      aria-label={entry.label}
+                      title={entry.label}
+                      aria-pressed={selectedEmoji === rendered}
+                      className="mila-emoji-btn"
+                      onClick={() => pickEmoji(entry)}
+                    >
+                      {rendered}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }

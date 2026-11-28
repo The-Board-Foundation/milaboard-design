@@ -71,19 +71,20 @@ function Example() {
 }
 ```
 
-The React entry requires React 18 or 19. Portal-based overlays (`Modal`, `Popover`, `Tooltip`, `Toast`, `ContextMenu`, `MenuSubmenu`, and floating `SearchPalette`) also use `react-dom` as an optional peer dependency.
+The React entry requires React 18 or 19. Portal-based overlays (`Modal`, `Drawer`, `MediaViewer`, `Popover`, `Tooltip`, `Toast`, `ContextMenu`, `MenuSubmenu`, and floating `SearchPalette`) also use `react-dom` as an optional peer dependency.
 
 Exported components and helpers:
 
 - Primitives: `Button`, `Input`, `PasswordInput`, `Textarea`, `AutoResizingTextarea`, `Select`, `Field`, `Badge`, `Banner`, `Divider`, `Spinner`, `Kbd`, `ShortcutHint`, `Chip`
-- Layout: `Panel`, `PanelHeader`, `PanelSection`, `PanelFooter`, `Row`, `BoardTile`, `Breadcrumb`, `Collapsible`, `Toolbar`, `ToolbarButton`, `ToolbarDivider`, `ToolbarAction`
-- Controls: `Checkbox`, `ToggleIndicator`, `Switch`, `Tabs`, `TabList`, `Tab`, `TabPanel`, `SegmentedControl`, `Slider`, `CopyButton`, `CopyField`, `ColorPicker`, `DEFAULT_COLOR_PRESETS`
-- Overlays: `Modal`, `ModalHeader`, `ModalBody`, `ModalFooter`, `Popover`, `Tooltip`, `Toast`
+- Layout and surfaces: `Panel`, `PanelHeader`, `PanelSection`, `PanelFooter`, `Row`, `BoardTile`, `Breadcrumb`, `Collapsible`, `Toolbar`, `ToolbarButton`, `ToolbarDivider`, `ToolbarAction`, `Card`, `CardHeader`, `CardBody`, `CardFooter`, `ColorSwatchCard`, `SettingRow`, `PreferenceRow`, `EmptyState`, `TopBar`, `TopBarButton`, `CanvasScrollbars`
+- Controls: `Checkbox`, `ChoiceCard`, `ToggleIndicator`, `Switch`, `Tabs`, `TabList`, `Tab`, `TabPanel`, `SegmentedControl`, `Slider`, `CopyButton`, `CopyField`, `ColorPicker`, `DEFAULT_COLOR_PRESETS`, `ITEM_ACCENT_PRESETS`, `TextMarkPalette`, `NOTE_TEXT_COLORS`, `NOTE_HIGHLIGHT_COLORS`, `Dropzone`
+- Overlays: `Modal`, `ModalHeader`, `ModalBody`, `ModalFooter`, `Drawer`, `DrawerHeader`, `DrawerBody`, `DrawerFooter`, `MediaViewer`, `MediaNavigation`, `Popover`, `Tooltip`, `Toast`
 - Menus: `ContextMenu`, `MenuSurface`, `MenuItem`, `MenuCheckboxItem`, `MenuSeparator`, `MenuSubmenu`, `MenuFooter`
 - Date and time: `Calendar`, `TimeFields`, `isValidCalendarDate`, `parseCalendarDate`, `utcCalendarDate`
-- Composite: `Avatar`, `AccountMenu`, `SearchPalette`, `getContrastForeground`
+- Composite: `Avatar`, `AccountMenu`, `SearchPalette`, `Progress`, `UploadQueue`, `EmojiPicker`, `DEFAULT_EMOJI_GROUPS`
+- Utilities: `getContrastForeground`, `usePopupPosition`, `focusFirstMenuControl`, `handleContextMenuKeyDown`
 
-Components accept native element props and `className`; form controls, rows, and buttons forward refs. Buttons default to `type="button"`. Provide labels for form controls and use `type="submit"` for form submission.
+Components accept native element props and `className`; form controls, cards, rows, and buttons forward refs. Buttons default to `type="button"`. Provide labels for form controls and use `type="submit"` for form submission.
 
 ## Component Guide
 

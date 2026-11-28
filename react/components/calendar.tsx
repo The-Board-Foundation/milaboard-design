@@ -218,9 +218,10 @@ export function TimeFields({
   const [internalValue, setInternalValue] = useState(defaultValue);
   const isControlled = value !== undefined;
   const currentValue = isControlled ? value : internalValue;
+  const hasTime = typeof currentValue === 'string' && /^\d{1,2}:\d{2}$/.test(currentValue.trim());
 
-  const [rawHour, rawMinute] = String(currentValue || '00:00').split(':').map(Number);
-  const hour = Number.isInteger(rawHour) && rawHour >= 0 && rawHour <= 23 ? rawHour : 0;
+  const [rawHour, rawMinute] = hasTime ? currentValue.trim().split(':').map(Number) : [9, 0];
+  const hour = Number.isInteger(rawHour) && rawHour >= 0 && rawHour <= 23 ? rawHour : 9;
   const minute = Number.isInteger(rawMinute) && rawMinute >= 0 && rawMinute <= 59 ? rawMinute : 0;
   const hour12 = hour % 12 || 12;
   const period = hour < 12 ? 'AM' : 'PM';
@@ -250,46 +251,64 @@ export function TimeFields({
       <select
         id={`${prefix}-hour`}
         aria-label="Hour"
-        value={use24HourTime ? hour : hour12}
+        value={hasTime ? String(use24HourTime ? hour : hour12) : ''}
         onChange={event => {
-          const nextHour = Number(event.currentTarget.value);
+          const raw = event.currentTarget.value;
+          if (!raw) return;
+          const nextHour = Number(raw);
           if (use24HourTime) update24(nextHour, minute);
           else update12(nextHour, minute, period);
         }}
         className={`mila-select mila-time-select ${compact ? 'mila-btn-sm' : ''}`.trim()}
       >
-        {hourOptions.map(option => <option key={option} value={option}>{pad2(option)}</option>)}
+        {!hasTime && <option value="" disabled>--</option>}
+        {hourOptions.map(option => <option key={option} value={String(option)}>{pad2(option)}</option>)}
       </select>
 
       <select
         id={`${prefix}-minute`}
         aria-label="Minute"
-        value={minute}
+        value={hasTime ? String(minute) : ''}
         onChange={event => {
-          const nextMinute = Number(event.currentTarget.value);
+          const raw = event.currentTarget.value;
+          if (!raw) return;
+          const nextMinute = Number(raw);
           if (use24HourTime) update24(hour, nextMinute);
           else update12(hour12, nextMinute, period);
         }}
         className={`mila-select mila-time-select ${compact ? 'mila-btn-sm' : ''}`.trim()}
       >
-        {minuteChoices.map(option => <option key={option} value={option}>{pad2(option)}</option>)}
+        {!hasTime && <option value="" disabled>--</option>}
+        {minuteChoices.map(option => <option key={option} value={String(option)}>{pad2(option)}</option>)}
       </select>
 
       {!use24HourTime && (
         <select
           id={`${prefix}-period`}
           aria-label="AM or PM"
-          value={period}
-          onChange={event => update12(hour12, minute, event.currentTarget.value)}
+          value={hasTime ? period : ''}
+          onChange={event => {
+            const raw = event.currentTarget.value;
+            if (raw) update12(hour12, minute, raw);
+          }}
           className={`mila-select mila-time-select ${compact ? 'mila-btn-sm' : ''}`.trim()}
         >
+          {!hasTime && <option value="" disabled>--</option>}
           <option value="AM">AM</option>
           <option value="PM">PM</option>
         </select>
       )}
 
       {onClear && (
-        <button type="button" className="mila-btn-link mila-time-clear" onClick={onClear}>
+        <button
+          type="button"
+          disabled={!hasTime}
+          className="mila-btn-link mila-time-clear"
+          onClick={() => {
+            if (!isControlled) setInternalValue('');
+            onClear();
+          }}
+        >
           Clear time
         </button>
       )}

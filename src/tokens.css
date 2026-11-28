@@ -143,6 +143,10 @@
   --mila-scrim: color-mix(in srgb, var(--mila-black) 58%, transparent);
   --mila-tooltip-bg: var(--mila-n-900);
   --mila-tooltip-fg: var(--mila-white);
+  --mila-card-border: var(--mila-n-200);
+  --mila-card-placeholder: var(--mila-n-400);
+  --mila-scrollbar-thumb: var(--mila-c-300);
+  --mila-scrollbar-track: var(--mila-n-50);
 
   --mila-ok-bg: #eef9f0;
   --mila-ok-border: #bce6c4;
@@ -207,6 +211,10 @@
   --mila-scrim: color-mix(in srgb, var(--mila-black) 70%, transparent);
   --mila-tooltip-bg: var(--mila-n-850);
   --mila-tooltip-fg: var(--mila-white);
+  --mila-card-border: var(--mila-n-700);
+  --mila-card-placeholder: var(--mila-n-500);
+  --mila-scrollbar-thumb: var(--mila-n-500);
+  --mila-scrollbar-track: var(--mila-n-800);
 
   --mila-ok-bg: #1e2d22;
   --mila-ok-border: #2f4d37;
@@ -268,6 +276,10 @@
     --mila-scrim: color-mix(in srgb, var(--mila-black) 70%, transparent);
     --mila-tooltip-bg: var(--mila-n-850);
     --mila-tooltip-fg: var(--mila-white);
+    --mila-card-border: var(--mila-n-700);
+    --mila-card-placeholder: var(--mila-n-500);
+    --mila-scrollbar-thumb: var(--mila-n-500);
+    --mila-scrollbar-track: var(--mila-n-800);
 
     --mila-ok-bg: #1e2d22;
     --mila-ok-border: #2f4d37;

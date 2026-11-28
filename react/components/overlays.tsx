@@ -22,6 +22,13 @@ const FOCUSABLE_SELECTOR = 'a[href], button:not(:disabled), input:not(:disabled)
 const MODAL_EXIT_MS = 220;
 
 export type ModalSize = 'sm' | 'md' | 'lg';
+export type ModalLayer = 'modal' | 'popover' | 'menu';
+
+const LAYER_Z_INDEX: Record<ModalLayer, string> = {
+  modal: 'var(--mila-z-modal)',
+  popover: 'var(--mila-z-popover)',
+  menu: 'var(--mila-z-menu)',
+};
 
 export type ModalProps = {
   open: boolean;
@@ -32,6 +39,7 @@ export type ModalProps = {
   closeOnBackdrop?: boolean;
   closeOnEscape?: boolean;
   portal?: boolean;
+  layer?: ModalLayer;
   dimBackdrop?: boolean;
   trapFocus?: boolean;
   initialFocusRef?: RefObject<HTMLElement | null>;
@@ -50,6 +58,7 @@ export function Modal({
   closeOnBackdrop = true,
   closeOnEscape = true,
   portal = true,
+  layer = 'modal',
   dimBackdrop = true,
   trapFocus = true,
   initialFocusRef,
@@ -114,7 +123,7 @@ export function Modal({
     }
     if (!trapFocus || event.key !== 'Tab') return;
     const controls = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR) || [])
-      .filter(element => element.offsetParent !== null);
+      .filter(element => element.getClientRects().length > 0);
     if (!controls.length) return;
     const first = controls[0];
     const last = controls[controls.length - 1];
@@ -131,6 +140,7 @@ export function Modal({
     <div
       data-closing={closing ? 'true' : undefined}
       className={`mila-modal-backdrop ${dimBackdrop ? 'mila-modal-backdrop-dim' : ''}`}
+      style={{ zIndex: LAYER_Z_INDEX[layer] }}
       onPointerDown={(event) => {
         event.stopPropagation();
         if (event.target === event.currentTarget && closeOnBackdrop) requestClose();
@@ -438,11 +448,271 @@ export function Toast({
       </div>
       {copyValue !== undefined && (
         <div className="mila-toast-copy">
-          <CopyButton text={copyValue} size="small" label="Copy link" />
+          <div className="mila-toast-copy-row">
+            <input
+              readOnly
+              aria-label="Link to copy"
+              value={copyValue}
+              onFocus={event => event.currentTarget.select()}
+              className="mila-input"
+            />
+            <CopyButton text={copyValue} size="small" label="Copy" />
+          </div>
         </div>
       )}
     </div>
   );
 
   return !inline && portal && typeof document !== 'undefined' ? createPortal(node, document.body) : node;
+}
+
+export type DrawerSide = 'left' | 'right';
+
+export type DrawerProps = {
+  open: boolean;
+  onClose?: () => void;
+  side?: DrawerSide;
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
+  dimBackdrop?: boolean;
+  closeOnBackdrop?: boolean;
+  closeOnEscape?: boolean;
+  portal?: boolean;
+  inline?: boolean;
+  width?: number | string;
+  className?: string;
+  style?: CSSProperties;
+  children: ReactNode;
+};
+
+export function Drawer({
+  open,
+  onClose,
+  side = 'right',
+  ariaLabel,
+  ariaLabelledBy,
+  dimBackdrop = true,
+  closeOnBackdrop = true,
+  closeOnEscape = true,
+  portal = true,
+  inline = false,
+  width,
+  className = '',
+  style,
+  children,
+}: DrawerProps) {
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open || inline || !closeOnEscape || !onClose) return undefined;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [closeOnEscape, inline, onClose, open]);
+
+  if (!open) return null;
+
+  const panel = (
+    <section
+      ref={drawerRef}
+      role="dialog"
+      aria-modal={!inline}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
+      className={`mila-drawer ${inline ? 'mila-drawer-inline' : `mila-drawer-${side}`} ${className}`.trim()}
+      style={{ ...(width !== undefined ? { width } : undefined), ...style }}
+      onPointerDown={event => event.stopPropagation()}
+    >
+      {children}
+    </section>
+  );
+
+  if (inline) return panel;
+
+  const backdrop = (
+    <div
+      className={`mila-drawer-backdrop ${dimBackdrop ? 'mila-drawer-backdrop-dim' : ''}`}
+      onPointerDown={(event) => {
+        event.stopPropagation();
+        if (event.target === event.currentTarget && closeOnBackdrop) onClose?.();
+      }}
+    >
+      {panel}
+    </div>
+  );
+
+  return portal && typeof document !== 'undefined' ? createPortal(backdrop, document.body) : backdrop;
+}
+
+export type DrawerHeaderProps = ComponentPropsWithoutRef<'div'> & {
+  title?: ReactNode;
+  titleId?: string;
+  onClose?: () => void;
+  closeLabel?: string;
+};
+
+export function DrawerHeader({
+  title,
+  titleId,
+  onClose,
+  closeLabel = 'Close drawer',
+  className = '',
+  children,
+  ...props
+}: DrawerHeaderProps) {
+  return (
+    <div className={`mila-drawer-header ${className}`.trim()} {...props}>
+      {title !== undefined ? <h2 id={titleId} className="mila-drawer-title">{title}</h2> : children}
+      {onClose && (
+        <button type="button" className="mila-modal-close" aria-label={closeLabel} onClick={onClose}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function DrawerBody({ className = '', ...props }: ComponentPropsWithoutRef<'div'>) {
+  return <div className={`mila-drawer-body ${className}`.trim()} {...props} />;
+}
+
+export function DrawerFooter({ className = '', ...props }: ComponentPropsWithoutRef<'div'>) {
+  return <div className={`mila-drawer-footer ${className}`.trim()} {...props} />;
+}
+
+export type MediaNavigationProps = {
+  canNavigate?: boolean;
+  onNavigate?: (delta: -1 | 1) => void;
+  className?: string;
+};
+
+export function MediaNavigation({
+  canNavigate = false,
+  onNavigate,
+  className = '',
+}: MediaNavigationProps) {
+  return (
+    <div className={`mila-media-nav ${className}`.trim()}>
+      <button
+        type="button"
+        aria-label="Previous image"
+        disabled={!canNavigate}
+        className="mila-media-nav-btn"
+        onClick={() => onNavigate?.(-1)}
+      >
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12.5 8H3.5M7 4.5L3.5 8 7 11.5" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        aria-label="Next image"
+        disabled={!canNavigate}
+        className="mila-media-nav-btn"
+        onClick={() => onNavigate?.(1)}
+      >
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3.5 8h9M9 4.5L12.5 8 9 11.5" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+export type MediaViewerProps = {
+  open: boolean;
+  onClose?: () => void;
+  src?: string;
+  alt?: string;
+  title?: string;
+  caption?: ReactNode;
+  toolbar?: ReactNode;
+  canNavigate?: boolean;
+  onNavigate?: (delta: -1 | 1) => void;
+  portal?: boolean;
+  inline?: boolean;
+  className?: string;
+  children?: ReactNode;
+};
+
+export function MediaViewer({
+  open,
+  onClose,
+  src,
+  alt = '',
+  title = 'Media preview',
+  caption,
+  toolbar,
+  canNavigate = false,
+  onNavigate,
+  portal = true,
+  inline = false,
+  className = '',
+  children,
+}: MediaViewerProps) {
+  useEffect(() => {
+    if (!open || inline) return undefined;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        onClose?.();
+      } else if (canNavigate && event.key === 'ArrowLeft') {
+        event.preventDefault();
+        onNavigate?.(-1);
+      } else if (canNavigate && event.key === 'ArrowRight') {
+        event.preventDefault();
+        onNavigate?.(1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [canNavigate, inline, onClose, onNavigate, open]);
+
+  if (!open) return null;
+
+  const viewerNode = (
+    <section
+      role="dialog"
+      aria-modal={!inline}
+      aria-label={title}
+      className={`mila-media-viewer ${inline ? 'mila-media-viewer-inline' : ''} ${className}`.trim()}
+      onPointerDown={(event) => {
+        if (!inline && event.target === event.currentTarget) onClose?.();
+      }}
+    >
+      {onClose && (
+        <button type="button" className="mila-media-close" aria-label="Close preview" onClick={onClose}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+          </svg>
+        </button>
+      )}
+      <div
+        className="mila-media-stage"
+        onPointerDown={(event) => {
+          if (!inline && event.target === event.currentTarget) onClose?.();
+        }}
+      >
+        {children ?? (src ? <img src={src} alt={alt} /> : null)}
+        {caption && <div className="mila-media-caption">{caption}</div>}
+      </div>
+      {(canNavigate || toolbar) && (
+        <div className="mila-media-toolbar">
+          {canNavigate && <MediaNavigation canNavigate={canNavigate} onNavigate={onNavigate} />}
+          {toolbar}
+        </div>
+      )}
+    </section>
+  );
+
+  return !inline && portal && typeof document !== 'undefined' ? createPortal(viewerNode, document.body) : viewerNode;
 }

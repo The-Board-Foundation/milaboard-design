@@ -1,0 +1,730 @@
+import { useState } from 'react';
+import {
+  BoardTile,
+  Breadcrumb,
+  Button,
+  CanvasScrollbars,
+  Card,
+  CardBody,
+  CardFooter,
+  CardHeader,
+  ChoiceCard,
+  Collapsible,
+  ColorSwatchCard,
+  Divider,
+  EmptyState,
+  Panel,
+  PanelFooter,
+  PanelHeader,
+  PanelSection,
+  PasswordInput,
+  PreferenceRow,
+  Row,
+  SegmentedControl,
+  Select,
+  SettingRow,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+  Toolbar,
+  ToolbarAction,
+  ToolbarButton,
+  ToolbarDivider,
+  TopBar,
+  TopBarButton,
+  type BreadcrumbItem,
+} from '../../../react';
+import type { ComponentEntry } from './types';
+
+const TRAIL: BreadcrumbItem[] = [
+  { id: 'home', label: 'Home', color: '#4a5568' },
+  { id: 'design', label: 'Design', color: '#5882f8' },
+  { id: 'sprint', label: 'Sprint 4', color: '#35bd74' },
+];
+
+function BreadcrumbDemo() {
+  const [items, setItems] = useState<BreadcrumbItem[]>(TRAIL);
+  return (
+    <div className="demo-stack demo-width-lg">
+      <Breadcrumb items={items} onSelect={(_, index) => setItems(TRAIL.slice(0, index + 1))} />
+      {items.length < TRAIL.length && (
+        <div>
+          <Button size="small" onClick={() => setItems(TRAIL)}>Reset trail</Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CardDemo() {
+  const [selected, setSelected] = useState(true);
+  return (
+    <div className="demo-row-wrap" style={{ alignItems: 'stretch' }}>
+      <Card
+        interactive
+        selected={selected}
+        accentColor="#5882f8"
+        onClick={() => setSelected(current => !current)}
+        style={{ width: 220 }}
+      >
+        <CardHeader>Design sprint</CardHeader>
+        <CardBody>Click to toggle selection frame.</CardBody>
+        <CardFooter>Updated today</CardFooter>
+      </Card>
+      <ColorSwatchCard color="#f4511c" caption="Milaboard Coral" />
+    </div>
+  );
+}
+
+function ChoiceCardDemo() {
+  const [size, setSize] = useState('medium');
+  return (
+    <div className="demo-row-wrap">
+      {[
+        { id: 'small', label: 'Small', fontSize: 12 },
+        { id: 'medium', label: 'Medium', fontSize: 14 },
+        { id: 'large', label: 'Large', fontSize: 16 },
+      ].map(option => (
+        <ChoiceCard
+          key={option.id}
+          selected={size === option.id}
+          label={option.label}
+          onClick={() => setSize(option.id)}
+          preview={
+            <div>
+              <div style={{ fontFamily: 'var(--mila-font-serif)', fontWeight: 700, fontSize: option.fontSize }}>
+                Dieter Rams
+              </div>
+              <div className="mila-hint" style={{ marginTop: 4 }}>Good design is useful.</div>
+            </div>
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
+function CollapsibleDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="demo-stack demo-width-md">
+      <PreferenceRow
+        title="Require a password"
+        description="Protect this shared link with a password."
+        checked={open}
+        onCheckedChange={setOpen}
+      />
+      <Collapsible open={open}>
+        <div style={{ paddingTop: 6 }}>
+          <PasswordInput placeholder="Enter a password" tabIndex={open ? 0 : -1} />
+        </div>
+      </Collapsible>
+    </div>
+  );
+}
+
+function DividerDemo() {
+  return (
+    <div className="demo-stack demo-width-md">
+      <Divider />
+      <Divider label="or" />
+      <div className="demo-row-wrap" style={{ height: 24 }}>
+        <span className="mila-hint">Undo</span>
+        <Divider orientation="vertical" />
+        <span className="mila-hint">Redo</span>
+      </div>
+    </div>
+  );
+}
+
+function EmptyStateDemo() {
+  return (
+    <EmptyState
+      title="Something went wrong"
+      description="Your saved work is safe. Reload the page to continue."
+      details="TypeError: Failed to sync board state"
+      detailsLabel="Error details"
+      actions={
+        <>
+          <Button variant="primary">Reload</Button>
+          <Button>Export backup</Button>
+        </>
+      }
+    />
+  );
+}
+
+function PanelDemo() {
+  return (
+    <Panel elevated className="demo-width-md">
+      <PanelHeader>
+        <span className="mila-title">Board settings</span>
+      </PanelHeader>
+      <PanelSection>
+        <span className="mila-hint">Manage access and public links for this board.</span>
+      </PanelSection>
+      <PanelFooter>
+        <span className="mila-hint">Updated today</span>
+        <Button size="small" variant="primary">Save</Button>
+      </PanelFooter>
+    </Panel>
+  );
+}
+
+function RowDemo() {
+  const [selected, setSelected] = useState('home');
+  const boards = [
+    { id: 'home', label: 'Home', color: '#f4511c', count: '14 items' },
+    { id: 'research', label: 'Research / Design', color: '#5882f8', count: '8 items' },
+    { id: 'notes', label: 'Quick Notes', color: '#35bd74', count: '3 items' },
+  ];
+  return (
+    <div className="demo-stack demo-width-md">
+      {boards.map(board => (
+        <Row
+          key={board.id}
+          selected={selected === board.id}
+          leading={<BoardTile color={board.color} />}
+          trailing={board.count}
+          onClick={() => setSelected(board.id)}
+        >
+          {board.label}
+        </Row>
+      ))}
+    </div>
+  );
+}
+
+function ScrollbarDemo() {
+  const [offset, setOffset] = useState({ x: -80, y: -40 });
+  const panBy = (dx: number, dy: number) => {
+    setOffset(current => ({
+      x: Math.max(-360, Math.min(0, current.x - dx)),
+      y: Math.max(-220, Math.min(0, current.y - dy)),
+    }));
+  };
+
+  return (
+    <div className="demo-scrollbar-stage">
+      <div
+        className="demo-scrollbar-world"
+        style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
+      >
+        <span className="mila-hint">Drag the scrollbar thumbs ({Math.round(-offset.x)}, {Math.round(-offset.y)})</span>
+      </div>
+      <CanvasScrollbars
+        transform={{ x: offset.x, y: offset.y, scale: 1 }}
+        documentSize={{ width: 640, height: 400 }}
+        viewportSize={{ width: 320, height: 180 }}
+        onPanBy={panBy}
+      />
+    </div>
+  );
+}
+
+function SegmentedDemo() {
+  const [view, setView] = useState('unsorted');
+  return (
+    <div className="demo-stack">
+      <SegmentedControl
+        ariaLabel="Destination"
+        value={view}
+        onValueChange={setView}
+        options={[
+          { value: 'unsorted', label: 'Unsorted' },
+          { value: 'canvas', label: 'Canvas' },
+        ]}
+      />
+      <span className="mila-hint">Active view: {view}</span>
+    </div>
+  );
+}
+
+function SettingRowDemo() {
+  const [currency, setCurrency] = useState('USD');
+  const [overlap, setOverlap] = useState(true);
+  return (
+    <div className="demo-stack demo-width-lg">
+      <SettingRow label="Currency" htmlFor="demo-setting-currency" description="Default currency for new tables">
+        <Select id="demo-setting-currency" value={currency} onChange={e => setCurrency(e.currentTarget.value)}>
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="GBP">GBP (£)</option>
+        </Select>
+      </SettingRow>
+      <Divider />
+      <PreferenceRow
+        title="Prevent cards from overlapping"
+        description="Automatically move nearby cards when editing causes a card to grow."
+        checked={overlap}
+        onCheckedChange={setOverlap}
+      />
+    </div>
+  );
+}
+
+function TabsDemo() {
+  return (
+    <Tabs defaultValue="boards" className="demo-width-lg">
+      <TabList>
+        <Tab value="boards">Boards</Tab>
+        <Tab value="activity">Activity</Tab>
+        <Tab value="settings">Settings</Tab>
+      </TabList>
+      <TabPanel value="boards" style={{ paddingTop: 12 }}>
+        <span className="mila-hint">Active boards in your workspace.</span>
+      </TabPanel>
+      <TabPanel value="activity" style={{ paddingTop: 12 }}>
+        <span className="mila-hint">Recent edits and comments.</span>
+      </TabPanel>
+      <TabPanel value="settings" style={{ paddingTop: 12 }}>
+        <span className="mila-hint">Board preferences and visibility.</span>
+      </TabPanel>
+    </Tabs>
+  );
+}
+
+function TabsVerticalDemo() {
+  return (
+    <Tabs orientation="vertical" defaultValue="account" className="demo-vertical-tabs">
+      <TabList style={{ width: 140, flexShrink: 0 }}>
+        <Tab value="account">Account</Tab>
+        <Tab value="appearance">Appearance</Tab>
+        <Tab value="privacy">Privacy</Tab>
+      </TabList>
+      <div style={{ flex: 1 }}>
+        <TabPanel value="account"><span className="mila-hint">Manage profile and email.</span></TabPanel>
+        <TabPanel value="appearance"><span className="mila-hint">Choose light or dark theme.</span></TabPanel>
+        <TabPanel value="privacy"><span className="mila-hint">Control history and backups.</span></TabPanel>
+      </div>
+    </Tabs>
+  );
+}
+
+function ToolbarDemo() {
+  const [tool, setTool] = useState('pen');
+  return (
+    <Toolbar ariaLabel="Drawing tools">
+      <ToolbarButton pressed={tool === 'pen'} aria-label="Pen" onClick={() => setTool('pen')}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 19l7-7 3 3-7 7-3-3z" />
+          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+        </svg>
+      </ToolbarButton>
+      <ToolbarButton pressed={tool === 'select'} aria-label="Select" onClick={() => setTool('select')}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 3l7 19 2.5-7.5L20 12 3 3z" />
+        </svg>
+      </ToolbarButton>
+      <ToolbarDivider />
+      <ToolbarAction
+        label="Color"
+        pressed={tool === 'color'}
+        onClick={() => setTool('color')}
+        icon={<span style={{ width: 14, height: 14, borderRadius: 2, background: 'var(--mila-accent)' }} />}
+      />
+    </Toolbar>
+  );
+}
+
+function TopBarDemo() {
+  const [count, setCount] = useState(3);
+  return (
+    <div className="mila-panel mila-panel-elevated demo-width-lg">
+      <TopBar
+        left={<Breadcrumb items={TRAIL.slice(0, 2)} />}
+        right={
+          <>
+            <TopBarButton ariaLabel="Search">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+            </TopBarButton>
+            <TopBarButton ariaLabel="Notifications" badgeCount={count} onClick={() => setCount(0)}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+            </TopBarButton>
+          </>
+        }
+      />
+    </div>
+  );
+}
+
+export const surfaceEntries: ComponentEntry[] = [
+  {
+    slug: 'breadcrumb',
+    name: 'Breadcrumb',
+    category: 'Navigation',
+    description: 'Navigate a board hierarchy from root to current location.',
+    keywords: ['navigation', 'trail', 'path', 'topbar'],
+    exports: ['Breadcrumb'],
+    cssClasses: ['.mila-breadcrumbs', '.mila-breadcrumb-item', '.mila-breadcrumb-sep'],
+    tokens: ['--mila-text-heading', '--mila-row-hover', '--mila-accent'],
+    galleryPreview: (
+      <div className="mila-breadcrumbs">
+        <span className="mila-breadcrumb-item">
+          <span className="mila-board-tile mila-board-tile-sm" style={{ background: '#4a5568' }} />
+          <span>Home</span>
+        </span>
+        <span className="mila-breadcrumb-sep">/</span>
+        <span className="mila-breadcrumb-item">
+          <span className="mila-board-tile mila-board-tile-sm" style={{ background: '#5882f8' }} />
+          <span>Design</span>
+        </span>
+      </div>
+    ),
+    Demo: BreadcrumbDemo,
+    code: `<Breadcrumb\n  items={[\n    { id: 'home', label: 'Home', color: '#4a5568' },\n    { id: 'design', label: 'Design', color: '#5882f8' },\n  ]}\n  onSelect={(item) => openBoard(item.id)}\n/>`,
+    usage: 'Pass ordered items from the root board to the current board.',
+    accessibility: 'Wraps links in a labeled nav element and marks the active board with aria-current="page".',
+    props: [
+      { name: 'items', type: 'readonly BreadcrumbItem[]', description: 'Ordered trail items from root to current.' },
+      { name: 'onSelect', type: '(item: BreadcrumbItem, index: number) => void', description: 'Called when a trail item is clicked.' },
+      { name: 'ariaLabel', type: 'string', defaultValue: `'Breadcrumb'`, description: 'Navigation landmark label.' },
+    ],
+  },
+  {
+    slug: 'card',
+    name: 'Card',
+    category: 'Layout & Surfaces',
+    description: 'Present board items, notes, and color swatches with optional accent strips.',
+    keywords: ['card', 'swatch', 'item', 'note'],
+    exports: ['Card', 'CardHeader', 'CardBody', 'CardFooter', 'ColorSwatchCard'],
+    cssClasses: ['.mila-card', '.mila-card-accent', '.mila-card-header', '.mila-card-body', '.mila-color-swatch-card'],
+    tokens: ['--mila-surface', '--mila-card-border', '--mila-outline-strong'],
+    galleryPreview: (
+      <div className="mila-card" style={{ width: 190 }}>
+        <div className="mila-card-accent" style={{ background: '#5882f8' }} />
+        <div className="mila-card-header" style={{ fontSize: 13 }}>Design sprint</div>
+        <div className="mila-card-body" style={{ fontSize: 12 }}>Card surface preview.</div>
+      </div>
+    ),
+    Demo: CardDemo,
+    code: `<Card interactive selected={selected} accentColor="#5882f8">\n  <CardHeader>Design sprint</CardHeader>\n  <CardBody>Card content.</CardBody>\n  <CardFooter>Updated today</CardFooter>\n</Card>`,
+    usage: 'Use Card for board items and ColorSwatchCard for palette cards. Add accentColor for top strip highlights.',
+    accessibility: 'ColorSwatchCard picks dark or light ink automatically with getContrastForeground.',
+    props: [
+      { name: 'selected', type: 'boolean', defaultValue: 'false', description: 'Draws the selection outline.' },
+      { name: 'accentColor', type: 'string', description: 'Optional 4px top bar color.' },
+      { name: 'backgroundColor', type: 'string', description: 'Custom card surface color.' },
+      { name: 'interactive', type: 'boolean', defaultValue: 'false', description: 'Adds pointer hover cursor and border feedback.' },
+    ],
+  },
+  {
+    slug: 'choice-card',
+    name: 'Choice card',
+    category: 'Inputs & Controls',
+    description: 'Select an option using a visual preview card.',
+    keywords: ['preview', 'theme', 'size', 'card'],
+    exports: ['ChoiceCard'],
+    cssClasses: ['.mila-choice-card', '.mila-choice-card-preview', '.mila-choice-card-check'],
+    tokens: ['--mila-edge', '--mila-outline-strong', '--mila-success'],
+    galleryPreview: (
+      <div className="mila-choice-card" style={{ width: 140 }}>
+        <span className="mila-choice-card-preview" style={{ width: 140, height: 82 }}>
+          <span style={{ fontFamily: 'var(--mila-font-serif)', fontWeight: 700, fontSize: 14 }}>Dieter Rams</span>
+          <span className="mila-choice-card-check">✓</span>
+        </span>
+        <span className="mila-choice-card-label" style={{ fontSize: 12 }}>Medium</span>
+      </div>
+    ),
+    Demo: ChoiceCardDemo,
+    code: `<ChoiceCard\n  selected={size === 'medium'}\n  label="Medium"\n  onClick={() => setSize('medium')}\n  preview={<span>Preview</span>}\n/>`,
+    usage: 'Use ChoiceCard for visual settings like theme mode or interface scale.',
+    accessibility: 'Uses a native button element with aria-pressed state.',
+    props: [
+      { name: 'label', type: 'ReactNode', description: 'Primary label shown below the preview.' },
+      { name: 'caption', type: 'ReactNode', description: 'Optional secondary caption.' },
+      { name: 'preview', type: 'ReactNode', description: 'Visual artwork shown inside the card frame.' },
+      { name: 'selected', type: 'boolean', defaultValue: 'false', description: 'Highlights border and renders the checkmark badge.' },
+    ],
+  },
+  {
+    slug: 'collapsible',
+    name: 'Collapsible',
+    category: 'Layout & Surfaces',
+    description: 'Expand and collapse secondary form controls smoothly.',
+    keywords: ['accordion', 'expand', 'collapse', 'disclosure'],
+    exports: ['Collapsible'],
+    cssClasses: ['.mila-collapsible', '.mila-collapsible[data-open="true"]', '.mila-collapsible-inner'],
+    tokens: ['--mila-duration-fast'],
+    galleryPreview: (
+      <div className="mila-panel mila-panel-elevated gallery-collapsible">
+        <div className="mila-header" style={{ padding: '8px 10px' }}>Require password</div>
+        <div className="mila-section" style={{ padding: '8px 10px' }}>
+          <span className="mila-input gallery-input">Enter password</span>
+        </div>
+      </div>
+    ),
+    Demo: CollapsibleDemo,
+    code: `<Switch checked={open} onCheckedChange={setOpen} label="Require password" />\n<Collapsible open={open}>\n  <PasswordInput placeholder="Enter a password" tabIndex={open ? 0 : -1} />\n</Collapsible>`,
+    usage: 'Animates height using CSS grid rows without measuring DOM height in JavaScript.',
+    accessibility: 'Sets aria-hidden={!open}. Remove interactive children from tab order with tabIndex={-1} when closed.',
+    props: [
+      { name: 'open', type: 'boolean', description: 'Controls expanded or collapsed state.' },
+    ],
+  },
+  {
+    slug: 'divider',
+    name: 'Divider',
+    category: 'Layout & Surfaces',
+    description: 'Separate sections with a hairline or short centered label.',
+    keywords: ['separator', 'rule', 'line'],
+    exports: ['Divider'],
+    cssClasses: ['.mila-divider', '.mila-divider-label', '.mila-divider-vertical'],
+    tokens: ['--mila-divider', '--mila-text-muted'],
+    galleryPreview: <div className="mila-divider-label css-divider">or</div>,
+    Demo: DividerDemo,
+    code: `<Divider />\n<Divider label="or" />\n<Divider orientation="vertical" />`,
+    cssExample: `<div class="mila-divider-label">or</div>`,
+    usage: 'Use Divider between content groups, label="or" in auth forms, or orientation="vertical" inside flex bars.',
+    props: [
+      { name: 'label', type: 'ReactNode', description: 'Optional centered text inside horizontal dividers.' },
+      { name: 'orientation', type: `'horizontal' | 'vertical'`, defaultValue: `'horizontal'`, description: 'Direction of the divider line.' },
+    ],
+  },
+  {
+    slug: 'empty-state',
+    name: 'Empty state',
+    category: 'Feedback & Data',
+    description: 'Show empty, offline, or error notices with recovery actions.',
+    keywords: ['error', 'crash', 'empty', 'fallback'],
+    exports: ['EmptyState'],
+    cssClasses: ['.mila-empty-state', '.mila-empty-state-title', '.mila-empty-state-desc', '.mila-empty-state-details'],
+    tokens: ['--mila-surface', '--mila-divider', '--mila-text-heading'],
+    galleryPreview: (
+      <div className="mila-empty-state" style={{ padding: 12, gap: 4, width: 210 }}>
+        <span className="mila-empty-state-title" style={{ fontSize: 13 }}>No boards found</span>
+        <span className="mila-empty-state-desc" style={{ fontSize: 11 }}>Create a board to start.</span>
+      </div>
+    ),
+    Demo: EmptyStateDemo,
+    code: `<EmptyState\n  title="Something went wrong"\n  description="Your saved work is safe."\n  details={error.message}\n  actions={<Button variant="primary">Reload</Button>}\n/>`,
+    usage: 'Use EmptyState for zero-item views and recoverable error fallbacks. Expandable details stay collapsed by default.',
+    props: [
+      { name: 'title', type: 'ReactNode', description: 'Primary notice heading.' },
+      { name: 'description', type: 'ReactNode', description: 'Supporting explanation.' },
+      { name: 'details', type: 'string', description: 'Optional expandable monospace details.' },
+      { name: 'actions', type: 'ReactNode', description: 'Action buttons rendered at the bottom.' },
+    ],
+  },
+  {
+    slug: 'panel',
+    name: 'Panel',
+    category: 'Layout & Surfaces',
+    description: 'Group content on a flat or elevated shared surface.',
+    keywords: ['card', 'surface', 'container'],
+    exports: ['Panel', 'PanelHeader', 'PanelSection', 'PanelFooter'],
+    cssClasses: ['.mila-panel', '.mila-panel-elevated', '.mila-header', '.mila-section', '.mila-footer'],
+    tokens: ['--mila-surface', '--mila-divider', '--mila-ctx-shadow'],
+    galleryPreview: (
+      <div className="mila-panel mila-panel-elevated css-panel">
+        <div className="mila-header">Board settings</div>
+        <div className="mila-section">Manage this board.</div>
+      </div>
+    ),
+    Demo: PanelDemo,
+    code: `<Panel elevated>\n  <PanelHeader>Board settings</PanelHeader>\n  <PanelSection>Manage this board.</PanelSection>\n  <PanelFooter><Button variant="primary" size="small">Save</Button></PanelFooter>\n</Panel>`,
+    cssExample: `<div class="mila-panel mila-panel-elevated">\n  <div class="mila-header">Board settings</div>\n  <div class="mila-section">Manage this board.</div>\n</div>`,
+    usage: 'Use elevated on page backgrounds and flat Panel inside popups or drawers. Adjacent PanelSection blocks separate automatically with hairlines.',
+    props: [
+      { name: 'elevated', type: 'boolean', defaultValue: 'false', description: 'Adds border, rounded corners, and elevation shadow.' },
+    ],
+  },
+  {
+    slug: 'row',
+    name: 'Row',
+    category: 'Layout & Surfaces',
+    description: 'Show a selectable list row with a board tile or trailing meta.',
+    keywords: ['list', 'item', 'board', 'tile'],
+    exports: ['Row', 'BoardTile'],
+    cssClasses: ['.mila-row', '.mila-row[data-selected="true"]', '.mila-board-tile'],
+    tokens: ['--mila-row-hover', '--mila-surface-raised', '--mila-accent'],
+    galleryPreview: (
+      <div className="mila-row css-row" data-selected="true">
+        <span className="mila-board-tile css-tile" />
+        <span>My board</span>
+      </div>
+    ),
+    Demo: RowDemo,
+    code: `<Row selected leading={<BoardTile color="#f4511c" />} trailing="14 items">\n  Home\n</Row>`,
+    cssExample: `<button class="mila-row" data-selected="true">\n  <span class="mila-board-tile"></span>\n  Home\n</button>`,
+    usage: 'Use Row in board pickers and compact lists. Pair with BoardTile for colored board icons.',
+    props: [
+      { name: 'selected', type: 'boolean', defaultValue: 'false', description: 'Applies active surface background and bold text.' },
+      { name: 'leading', type: 'ReactNode', description: 'Optional leading slot such as BoardTile or an icon.' },
+      { name: 'trailing', type: 'ReactNode', description: 'Optional right-aligned metadata.' },
+    ],
+  },
+  {
+    slug: 'scrollbar',
+    name: 'Canvas scrollbars',
+    category: 'Layout & Surfaces',
+    description: 'Drag-enabled horizontal and vertical scrollbars for zoomed canvases.',
+    keywords: ['scroll', 'pan', 'canvas', 'viewport'],
+    exports: ['CanvasScrollbars'],
+    cssClasses: ['.mila-canvas-scrollbar', '.mila-canvas-scrollbar-x', '.mila-canvas-scrollbar-y', '.mila-canvas-scrollbar-thumb'],
+    tokens: ['--mila-scrollbar-track', '--mila-scrollbar-thumb'],
+    galleryPreview: (
+      <div className="demo-scrollbar-preview">
+        <div className="mila-canvas-scrollbar mila-canvas-scrollbar-x" style={{ position: 'relative', right: 0 }}>
+          <div className="mila-canvas-scrollbar-thumb" style={{ width: '48%', transform: 'translateX(32px)' }} />
+        </div>
+      </div>
+    ),
+    Demo: ScrollbarDemo,
+    code: `<CanvasScrollbars\n  transform={transform}\n  documentSize={documentSize}\n  viewportSize={viewportSize}\n  onPanBy={(dx, dy) => panBy(dx, dy)}\n/>`,
+    usage: 'Place CanvasScrollbars inside a relative overflow-hidden viewport container.',
+    props: [
+      { name: 'transform', type: '{ x: number; y: number; scale: number }', description: 'Current viewport pan offset and zoom scale.' },
+      { name: 'documentSize', type: '{ width: number; height: number } | null', description: 'Total canvas bounds.' },
+      { name: 'viewportSize', type: '{ width: number; height: number }', description: 'Visible container dimensions.' },
+      { name: 'onPanBy', type: '(dx: number, dy: number) => void', description: 'Called with scroll deltas as thumbs are dragged.' },
+    ],
+  },
+  {
+    slug: 'segmented-control',
+    name: 'Segmented control',
+    category: 'Inputs & Controls',
+    description: 'Switch between two or more mutually exclusive choices.',
+    keywords: ['toggle', 'radio', 'choice'],
+    exports: ['SegmentedControl'],
+    cssClasses: ['.mila-segmented', '.mila-segmented-full'],
+    tokens: ['--mila-surface-raised', '--mila-surface', '--mila-shadow-sm'],
+    galleryPreview: (
+      <div className="mila-segmented css-segmented">
+        <span>List</span>
+        <span>Grid</span>
+      </div>
+    ),
+    Demo: SegmentedDemo,
+    code: `<SegmentedControl\n  ariaLabel="Destination"\n  value={view}\n  onValueChange={setView}\n  options={[\n    { value: 'unsorted', label: 'Unsorted' },\n    { value: 'canvas', label: 'Canvas' },\n  ]}\n/>`,
+    cssExample: `<div class="mila-segmented">\n  <button data-active="true">Unsorted</button>\n  <button>Canvas</button>\n</div>`,
+    usage: 'Use SegmentedControl for compact mode toggles such as destination or view type.',
+    accessibility: 'Implements role="radiogroup" with role="radio" buttons and Arrow, Home, and End keyboard movement.',
+    props: [
+      { name: 'options', type: 'readonly SegmentedOption[]', description: 'Options rendered as segmented buttons.' },
+      { name: 'value', type: 'string', description: 'Controlled active option value.' },
+      { name: 'fullWidth', type: 'boolean', defaultValue: 'false', description: 'Distributes equal width across options.' },
+      { name: 'onValueChange', type: '(value: string) => void', description: 'Called when active option changes.' },
+    ],
+  },
+  {
+    slug: 'setting-row',
+    name: 'Setting row',
+    category: 'Layout & Surfaces',
+    description: 'Align setting labels, descriptions, and controls in dialogs.',
+    keywords: ['settings', 'preferences', 'form', 'row'],
+    exports: ['SettingRow', 'PreferenceRow'],
+    cssClasses: ['.mila-setting-row', '.mila-setting-label', '.mila-preference-row'],
+    tokens: ['--mila-text-label', '--mila-text-body', '--mila-text-muted'],
+    galleryPreview: (
+      <div className="mila-preference-row" style={{ width: 210, gap: 12 }}>
+        <span className="mila-preference-title" style={{ fontSize: 12 }}>Show dot grid</span>
+        <span className="mila-switch-track mila-switch-sm" data-checked="true" data-variant="success">
+          <span className="mila-switch-knob" />
+        </span>
+      </div>
+    ),
+    Demo: SettingRowDemo,
+    code: `<SettingRow label="Currency" htmlFor="currency">\n  <Select id="currency">...</Select>\n</SettingRow>\n<PreferenceRow title="Prevent overlap" description="Move nearby cards." checked={val} onCheckedChange={setVal} />`,
+    usage: 'Use SettingRow for two-column form fields and PreferenceRow for toggle rows with descriptions.',
+    props: [
+      { name: 'label / title', type: 'ReactNode', description: 'Setting name shown on the left.' },
+      { name: 'description', type: 'ReactNode', description: 'Optional supporting text.' },
+      { name: 'disabled', type: 'boolean', defaultValue: 'false', description: 'Dims row and disables toggle in PreferenceRow.' },
+    ],
+  },
+  {
+    slug: 'tabs',
+    name: 'Tabs',
+    category: 'Navigation',
+    description: 'Organize related views into horizontal or vertical panels.',
+    keywords: ['tablist', 'navigation', 'panel'],
+    exports: ['Tabs', 'TabList', 'Tab', 'TabPanel'],
+    cssClasses: ['.mila-tabs', '.mila-tab', '.mila-tabs-vertical', '.mila-tab-vertical'],
+    tokens: ['--mila-accent', '--mila-divider', '--mila-surface-raised'],
+    galleryPreview: (
+      <div className="mila-tabs css-tabs">
+        <span className="mila-tab" aria-selected="true">Boards</span>
+        <span className="mila-tab">Activity</span>
+      </div>
+    ),
+    Demo: TabsDemo,
+    code: `<Tabs defaultValue="boards">\n  <TabList>\n    <Tab value="boards">Boards</Tab>\n    <Tab value="activity">Activity</Tab>\n  </TabList>\n  <TabPanel value="boards">...</TabPanel>\n  <TabPanel value="activity">...</TabPanel>\n</Tabs>`,
+    cssExample: `<div class="mila-tabs">\n  <button class="mila-tab" aria-selected="true">Boards</button>\n  <button class="mila-tab">Activity</button>\n</div>`,
+    usage: 'Use horizontal tabs inside popups and orientation="vertical" inside settings dialogs.',
+    accessibility: 'Automatically selects the first tab when uncontrolled and links each Tab to its TabPanel with aria-controls and aria-labelledby.',
+    examples: [
+      {
+        id: 'vertical-tabs',
+        title: 'Vertical orientation',
+        Demo: TabsVerticalDemo,
+        code: `<Tabs orientation="vertical" defaultValue="account">\n  <TabList>\n    <Tab value="account">Account</Tab>\n    <Tab value="appearance">Appearance</Tab>\n  </TabList>\n  <TabPanel value="account">...</TabPanel>\n</Tabs>`,
+      },
+    ],
+    props: [
+      { name: 'value', type: 'string', description: 'Controlled active tab value.' },
+      { name: 'defaultValue', type: 'string', description: 'Initial active tab value.' },
+      { name: 'orientation', type: `'horizontal' | 'vertical'`, defaultValue: `'horizontal'`, description: 'Layout and arrow-key direction.' },
+      { name: 'onValueChange', type: '(value: string) => void', description: 'Called when active tab changes.' },
+    ],
+  },
+  {
+    slug: 'toolbar',
+    name: 'Toolbar',
+    category: 'Navigation',
+    description: 'Group icon buttons and labeled actions in a floating bar.',
+    keywords: ['tools', 'drawing', 'actions', 'bar'],
+    exports: ['Toolbar', 'ToolbarButton', 'ToolbarDivider', 'ToolbarAction'],
+    cssClasses: ['.mila-toolbar', '.mila-toolbar-btn', '.mila-toolbar-divider', '.mila-toolbar-action'],
+    tokens: ['--mila-menu-bg', '--mila-menu-hover', '--mila-ctx-shadow'],
+    galleryPreview: (
+      <div className="mila-toolbar">
+        <span className="mila-toolbar-btn" aria-pressed="true">✎</span>
+        <span className="mila-toolbar-btn">↖</span>
+        <span className="mila-toolbar-divider" />
+        <span className="mila-toolbar-btn">⌫</span>
+      </div>
+    ),
+    Demo: ToolbarDemo,
+    code: `<Toolbar ariaLabel="Drawing tools">\n  <ToolbarButton pressed={tool === 'pen'} aria-label="Pen" onClick={() => setTool('pen')} />\n  <ToolbarDivider />\n  <ToolbarAction label="Color" icon={<Swatch />} onClick={openColors} />\n</Toolbar>`,
+    usage: 'Use ToolbarButton for floating toolbars and ToolbarAction for vertical icon-and-label sidebars.',
+    accessibility: 'Sets role="toolbar" on the container and aria-pressed on active tool buttons.',
+    props: [
+      { name: 'ariaLabel', type: 'string', defaultValue: `'Toolbar'`, description: 'Accessible label for the toolbar.' },
+      { name: 'pressed', type: 'boolean', description: 'Active state on ToolbarButton or ToolbarAction.' },
+    ],
+  },
+  {
+    slug: 'top-bar',
+    name: 'Top bar',
+    category: 'Navigation',
+    description: 'Display workspace breadcrumbs on the left and tool triggers on the right.',
+    keywords: ['header', 'navbar', 'topbar', 'badge'],
+    exports: ['TopBar', 'TopBarButton'],
+    cssClasses: ['.mila-topbar', '.mila-topbar-bordered', '.mila-topbar-btn', '.mila-topbar-badge'],
+    tokens: ['--mila-surface', '--mila-divider', '--mila-accent'],
+    galleryPreview: (
+      <div className="mila-topbar mila-topbar-bordered" style={{ width: 220, height: 36, borderRadius: 6 }}>
+        <span style={{ fontSize: 12, fontWeight: 600 }}>Home / Design</span>
+        <span className="mila-topbar-btn" style={{ width: 26, height: 26 }}>🔔<span className="mila-topbar-badge">3</span></span>
+      </div>
+    ),
+    Demo: TopBarDemo,
+    code: `<TopBar\n  left={<Breadcrumb items={crumbs} />}\n  right={<TopBarButton ariaLabel="Notifications" badgeCount={3} />}\n/>`,
+    usage: 'Combine TopBar with Breadcrumb on the left and TopBarButton actions on the right.',
+    accessibility: 'TopBarButton supports ariaLabel, aria-expanded, and hides decorative badge counts from screen readers when summarized in ariaLabel.',
+    props: [
+      { name: 'left', type: 'ReactNode', description: 'Left-aligned slot, usually Breadcrumb.' },
+      { name: 'right', type: 'ReactNode', description: 'Right-aligned actions slot.' },
+      { name: 'showBottomBorder', type: 'boolean', defaultValue: 'true', description: 'Shows a 1px bottom hairline.' },
+      { name: 'badgeCount', type: 'number', defaultValue: '0', description: 'Numeric count badge on TopBarButton.' },
+    ],
+  },
+];

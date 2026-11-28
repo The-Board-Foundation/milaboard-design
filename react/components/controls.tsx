@@ -5,14 +5,17 @@ import {
   useContext,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
+  type DragEvent,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react';
 import { mergeRefs } from '../utils/composeRefs';
+import { Button } from './primitives';
 
 export type CheckboxProps = Omit<ComponentPropsWithoutRef<'input'>, 'type'> & {
   label?: ReactNode;
@@ -158,6 +161,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
 interface TabsContextValue {
   activeValue: string;
   setActiveValue: (value: string) => void;
+  registerTab: (value: string) => void;
   orientation: 'horizontal' | 'vertical';
   baseId: string;
 }
@@ -190,8 +194,18 @@ export function Tabs({
     onValueChange?.(next);
   }, [isControlled, onValueChange]);
 
+  const registerTab = useCallback((tabValue: string) => {
+    if (isControlled) return;
+    setInternalValue(current => current || tabValue);
+  }, [isControlled]);
+
+  const contextValue = useMemo<TabsContextValue>(
+    () => ({ activeValue, setActiveValue, registerTab, orientation, baseId }),
+    [activeValue, baseId, orientation, registerTab, setActiveValue],
+  );
+
   return (
-    <TabsContext.Provider value={{ activeValue, setActiveValue, orientation, baseId }}>
+    <TabsContext.Provider value={contextValue}>
       <div data-orientation={orientation} className={className} {...props}>
         {children}
       </div>
@@ -247,10 +261,15 @@ export type TabProps = ComponentPropsWithoutRef<'button'> & {
 
 export function Tab({ value, className = '', onClick, ...props }: TabProps) {
   const context = useContext(TabsContext);
+  const registerTab = context?.registerTab;
   const orientation = context?.orientation ?? 'horizontal';
   const selected = context ? context.activeValue === value : false;
   const tabId = context ? `${context.baseId}-tab-${value}` : undefined;
   const panelId = context ? `${context.baseId}-panel-${value}` : undefined;
+
+  useEffect(() => {
+    registerTab?.(value);
+  }, [registerTab, value]);
 
   return (
     <button
@@ -626,17 +645,21 @@ export interface ColorPreset {
   value: string;
 }
 
-export const DEFAULT_COLOR_PRESETS: readonly ColorPreset[] = [
-  { name: 'Cream', value: '#f6f1d1' },
-  { name: 'Rose', value: '#f8d7da' },
-  { name: 'Sky', value: '#d7e7fb' },
-  { name: 'Mint', value: '#d8f1df' },
-  { name: 'Lavender', value: '#e7defa' },
-  { name: 'Coral', value: '#f4511c' },
-  { name: 'Amber', value: '#f3b73f' },
-  { name: 'Cobalt', value: '#5882f8' },
-  { name: 'Emerald', value: '#35bd74' },
+export const ITEM_ACCENT_PRESETS: readonly ColorPreset[] = [
+  { name: 'Gray', value: '#bbbec3' },
+  { name: 'Cyan', value: '#62dbc8' },
+  { name: 'Green', value: '#7cd651' },
+  { name: 'Brown', value: '#d58558' },
+  { name: 'Yellow', value: '#ffd14d' },
+  { name: 'Orange', value: '#ff8d48' },
+  { name: 'Red', value: '#ff5757' },
+  { name: 'Pink', value: '#ff6ed4' },
+  { name: 'Purple', value: '#ad6fff' },
+  { name: 'Blue', value: '#4ebafd' },
+  { name: 'Deep blue', value: '#5882f8' },
 ];
+
+export const DEFAULT_COLOR_PRESETS: readonly ColorPreset[] = ITEM_ACCENT_PRESETS;
 
 export type ColorPickerProps = {
   value?: string | null;
@@ -750,6 +773,240 @@ export function ColorPicker({
           />
         </label>
       )}
+    </div>
+  );
+}
+
+export const NOTE_TEXT_COLORS: Readonly<Record<string, string | null>> = {
+  default: null,
+  blue: '#4ebafd',
+  green: '#4eb85a',
+  orange: '#ff8d22',
+  red: '#f52929',
+  grey: '#5f6672',
+};
+
+export const NOTE_HIGHLIGHT_COLORS: Readonly<Record<string, string | null>> = {
+  none: null,
+  darkgrey: '#000000',
+  blue: '#8ae0ff',
+  green: '#c9f201',
+  yellow: '#ffce26',
+  pink: '#ffa4de',
+  grey: '#e8e9eb',
+};
+
+export type TextMarkPaletteProps = {
+  textColor?: string | null;
+  highlight?: string | null;
+  onTextColor?: (value: string | null) => void;
+  onHighlight?: (value: string | null) => void;
+  variant?: 'note' | 'table';
+  className?: string;
+};
+
+export function TextMarkPalette({
+  textColor = null,
+  highlight = null,
+  onTextColor,
+  onHighlight,
+  variant = 'note',
+  className = '',
+}: TextMarkPaletteProps) {
+  const isTable = variant === 'table';
+  const highlightEntries = Object.entries(NOTE_HIGHLIGHT_COLORS).filter(([name]) => !isTable || name !== 'none');
+
+  return (
+    <div className={`mila-text-mark-palette ${className}`.trim()}>
+      <div className="mila-text-mark-heading">{isTable ? 'Color' : 'Text color'}</div>
+      <div className="mila-text-mark-grid" role="group" aria-label="Text color">
+        {Object.entries(NOTE_TEXT_COLORS).map(([name, color]) => {
+          const value = color === null ? null : name;
+          const active = textColor === value || (value === null && textColor == null);
+          return (
+            <button
+              key={name}
+              type="button"
+              aria-label={`Text color ${name}`}
+              title={name}
+              aria-pressed={active}
+              className={`mila-text-mark-swatch ${isTable ? 'mila-text-mark-swatch-table' : ''}`.trim()}
+              style={{
+                backgroundColor: isTable ? 'transparent' : (color || 'transparent'),
+                color: isTable ? (color || 'var(--mila-text-primary)') : 'var(--mila-text-primary)',
+              }}
+              onClick={() => onTextColor?.(value)}
+            >
+              {isTable && <span aria-hidden="true">A</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mila-text-mark-heading">Highlight</div>
+      <div className="mila-text-mark-grid" role="group" aria-label="Highlight">
+        {highlightEntries.map(([name, color]) => {
+          const value = color === null ? null : name;
+          const active = highlight === value || (value === null && highlight == null);
+          return (
+            <button
+              key={name}
+              type="button"
+              aria-label={`Highlight ${name}`}
+              title={name}
+              aria-pressed={active}
+              className={`mila-text-mark-swatch ${isTable ? 'mila-text-mark-swatch-table' : ''}`.trim()}
+              style={{
+                backgroundColor: color || 'transparent',
+                color: isTable ? (name === 'darkgrey' ? '#ffffff' : '#323b4a') : 'var(--mila-text-primary)',
+              }}
+              onClick={() => onHighlight?.(value)}
+            >
+              {isTable && <span aria-hidden="true">A</span>}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export type ChoiceCardProps = Omit<ComponentPropsWithoutRef<'button'>, 'children'> & {
+  selected?: boolean;
+  label: ReactNode;
+  caption?: ReactNode;
+  preview: ReactNode;
+  ariaLabel?: string;
+};
+
+export const ChoiceCard = forwardRef<HTMLButtonElement, ChoiceCardProps>(function ChoiceCard(
+  { selected = false, label, caption, preview, ariaLabel, className = '', type = 'button', ...props },
+  ref,
+) {
+  return (
+    <button
+      ref={ref}
+      type={type}
+      aria-pressed={selected}
+      aria-label={ariaLabel}
+      className={`mila-choice-card ${className}`.trim()}
+      {...props}
+    >
+      <span className="mila-choice-card-preview">
+        {preview}
+        {selected && (
+          <span className="mila-choice-card-check" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 8.5l3.2 3.2L13 5" />
+            </svg>
+          </span>
+        )}
+      </span>
+      <span className="mila-choice-card-label">{label}</span>
+      {caption !== undefined && <span className="mila-choice-card-caption">{caption}</span>}
+    </button>
+  );
+});
+
+export type DropzoneProps = {
+  accept?: string;
+  multiple?: boolean;
+  disabled?: boolean;
+  title?: ReactNode;
+  buttonLabel?: string;
+  hint?: ReactNode;
+  onFiles: (files: File[]) => void;
+  className?: string;
+};
+
+export function Dropzone({
+  accept = 'image/*',
+  multiple = true,
+  disabled = false,
+  title = 'Drop files here',
+  buttonLabel = 'Upload files',
+  hint = 'Drag files directly onto this area or choose them from your device.',
+  onFiles,
+  className = '',
+}: DropzoneProps) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const dragDepthRef = useRef(0);
+  const [dragging, setDragging] = useState(false);
+
+  const emitFiles = (list: FileList | null) => {
+    if (disabled || !list?.length) return;
+    const files = Array.from(list);
+    if (files.length) onFiles(multiple ? files : files.slice(0, 1));
+  };
+
+  const handleDragEnter = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (disabled) return;
+    dragDepthRef.current += 1;
+    setDragging(true);
+  };
+
+  const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+  };
+
+  const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) setDragging(false);
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    dragDepthRef.current = 0;
+    setDragging(false);
+    emitFiles(event.dataTransfer.files);
+  };
+
+  return (
+    <div
+      data-dragging={dragging ? 'true' : undefined}
+      data-disabled={disabled ? 'true' : undefined}
+      className={`mila-dropzone ${className}`.trim()}
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      <svg
+        width="36"
+        height="36"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="mila-dropzone-icon"
+      >
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+      {title && <p className="mila-dropzone-title">{title}</p>}
+      <Button variant="primary" disabled={disabled} onClick={() => inputRef.current?.click()}>
+        {buttonLabel}
+      </Button>
+      {hint && <p className="mila-dropzone-tip">{hint}</p>}
+      <input
+        ref={inputRef}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        disabled={disabled}
+        className="hidden"
+        aria-label={buttonLabel}
+        onChange={(event) => {
+          emitFiles(event.currentTarget.files);
+          event.currentTarget.value = '';
+        }}
+      />
     </div>
   );
 }
