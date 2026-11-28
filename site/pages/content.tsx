@@ -5,6 +5,7 @@ import {
   type ComponentCategory,
   type ComponentEntry,
 } from './catalog';
+import { CodeBlock } from './highlight';
 
 export const groups = [
   { label: 'Get started', links: [['Introduction', 'docs/introduction/'], ['Installation', 'docs/installation/']] },
@@ -75,7 +76,7 @@ function ExampleFrame({ children, code }: { children: ReactNode; code: string })
         <div className="frame-preview">{children}</div>
       ) : (
         <div className="frame-code">
-          <pre><code>{code}</code></pre>
+          <CodeBlock code={code} language="tsx" />
         </div>
       )}
     </div>
@@ -117,7 +118,7 @@ function InstallBlock({ component }: { component: ComponentEntry }) {
         <CopyInlineButton text={activeCode} />
       </div>
       <div className="frame-code">
-        <pre><code>{activeCode}</code></pre>
+        <CodeBlock code={activeCode} language="tsx" />
       </div>
     </div>
   );
@@ -396,14 +397,14 @@ export function Documentation({ page, root }: { page: string; root: string }) {
         <Page group="Get started" title="Installation" description="Add the shared styles and components to your project.">
           <h2>Install the package</h2>
           <p>For a sibling repository, add this dependency to your package.json:</p>
-          <pre><code>{`"@the-board-foundation/milaboard-design": "file:../milaboard-design"`}</code></pre>
+          <CodeBlock code={`"@the-board-foundation/milaboard-design": "file:../milaboard-design"`} language="json" />
           <p>Build the React entry in the design repository before using it from a React project.</p>
-          <pre><code>{`bun install\nbun run build:react`}</code></pre>
+          <CodeBlock code={`bun install\nbun run build:react`} language="bash" />
           <h2>Import the styles</h2>
           <p>Import the combined stylesheet once in your app entry.</p>
-          <pre><code>{importStyles}</code></pre>
+          <CodeBlock code={importStyles} language="tsx" />
           <h2>Use a component</h2>
-          <pre><code>{`import { Button } from '@the-board-foundation/milaboard-design/react';\n\n<Button variant="primary">Save changes</Button>`}</code></pre>
+          <CodeBlock code={`import { Button } from '@the-board-foundation/milaboard-design/react';\n\n<Button variant="primary">Save changes</Button>`} language="tsx" />
           <p>The React entry requires React 18 or 19, and React DOM when using portal overlays such as Modal, Drawer, MediaViewer, Popover, Tooltip, Toast, ContextMenu, and floating SearchPalette. The CSS also works without React. For extension and Shadow DOM setup, see the <a href="https://github.com/The-Board-Foundation/milaboard-design/blob/main/docs/usage.md">usage guide</a>.</p>
         </Page>
       );
@@ -423,7 +424,7 @@ export function Documentation({ page, root }: { page: string; root: string }) {
           </div>
           <h2>Theme</h2>
           <p>Tokens follow the system preference by default. Set <code>data-theme="light"</code> or <code>data-theme="dark"</code> on the document root to select a theme.</p>
-          <pre><code>{`<html data-theme="dark">`}</code></pre>
+          <CodeBlock code={'<html data-theme="dark">'} language="html" />
           <p>Reserve the accent for one primary action per view and active tab indicators.</p>
         </Page>
       );
@@ -433,7 +434,7 @@ export function Documentation({ page, root }: { page: string; root: string }) {
           <div className="type-sample"><span>Aa</span><div><strong>Inter</strong><p>Controls, labels, lists, and body text.</p></div></div>
           <div className="type-sample serif-sample"><span>Aa</span><div><strong>Georgia</strong><p>Prominent welcome and authentication headings.</p></div></div>
           <h2>Font tokens</h2>
-          <pre><code>{`font-family: var(--mila-font-sans);\nfont-family: var(--mila-font-serif);\nfont-family: var(--mila-font-mono);`}</code></pre>
+          <CodeBlock code={`font-family: var(--mila-font-sans);\nfont-family: var(--mila-font-serif);\nfont-family: var(--mila-font-mono);`} language="css" />
           <p>The package includes Inter and Roboto Mono. Import the shared stylesheet or <code>fonts.css</code> to load them.</p>
         </Page>
       );

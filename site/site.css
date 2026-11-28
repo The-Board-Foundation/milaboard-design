@@ -40,6 +40,61 @@ p { color: var(--mila-text-body); line-height: 1.7; }
 pre { margin: 0; padding: 18px 20px; overflow: auto; background: var(--mila-surface-raised); border: 1px solid var(--mila-divider); border-radius: 6px; color: var(--mila-text-primary); font: 12px/1.7 var(--mila-font-mono); }
 code { font-family: var(--mila-font-mono); font-size: .85em; }
 pre code { font-size: inherit; }
+
+/* Code block syntax highlighting */
+:root {
+  --site-hl-keyword: #c83e12;
+  --site-hl-component: #0b5cad;
+  --site-hl-tag: #0c6b58;
+  --site-hl-attr: #6938c7;
+  --site-hl-prop: #0b5cad;
+  --site-hl-string: #1b7340;
+  --site-hl-fn: #9a4b00;
+  --site-hl-number: #b04400;
+  --site-hl-literal: #b04400;
+  --site-hl-comment: #5d6670;
+  --site-hl-punct: #5d6670;
+}
+:root.dark,
+:root[data-theme='dark'] {
+  --site-hl-keyword: #ff8a65;
+  --site-hl-component: #7cc4fa;
+  --site-hl-tag: #5eead4;
+  --site-hl-attr: #c4b5fd;
+  --site-hl-prop: #7cc4fa;
+  --site-hl-string: #86efac;
+  --site-hl-fn: #fcd34d;
+  --site-hl-number: #fdba74;
+  --site-hl-literal: #fdba74;
+  --site-hl-comment: #9ca3af;
+  --site-hl-punct: #a3a3a3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme='light']) {
+    --site-hl-keyword: #ff8a65;
+    --site-hl-component: #7cc4fa;
+    --site-hl-tag: #5eead4;
+    --site-hl-attr: #c4b5fd;
+    --site-hl-prop: #7cc4fa;
+    --site-hl-string: #86efac;
+    --site-hl-fn: #fcd34d;
+    --site-hl-number: #fdba74;
+    --site-hl-literal: #fdba74;
+    --site-hl-comment: #9ca3af;
+    --site-hl-punct: #a3a3a3;
+  }
+}
+.hl-keyword { color: var(--site-hl-keyword); }
+.hl-component { color: var(--site-hl-component); }
+.hl-tag { color: var(--site-hl-tag); }
+.hl-attr { color: var(--site-hl-attr); }
+.hl-prop { color: var(--site-hl-prop); }
+.hl-string { color: var(--site-hl-string); }
+.hl-fn { color: var(--site-hl-fn); }
+.hl-number { color: var(--site-hl-number); }
+.hl-literal { color: var(--site-hl-literal); }
+.hl-comment { color: var(--site-hl-comment); font-style: italic; }
+.hl-punct { color: var(--site-hl-punct); }
 .swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .swatch div { height: 75px; border: 1px solid var(--mila-divider); border-radius: 5px; margin-bottom: 8px; }
 .swatch strong, .swatch code { display: block; overflow-wrap: anywhere; font-size: 12px; }
