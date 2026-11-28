@@ -121,3 +121,25 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding: 30px
 .css-row { max-width: 220px; background: var(--mila-surface); }
 .css-tile { background: var(--mila-accent); }
 .css-divider { width: min(100%, 220px); }
+
+/* Component catalog and documentation search */
+.home-intro { padding: 72px 0 58px; }
+.home-intro h1 { font-size: clamp(36px, 5vw, 52px); }
+.gallery-heading h2 { font-size: 24px; }
+.gallery-search, .sidebar-search { display: block; }
+.gallery-search { margin-bottom: 20px; max-width: 320px; }
+.gallery-search span, .sidebar-search span { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.gallery-search input, .sidebar-search input { width: 100%; padding: 9px 11px; border: 1px solid var(--mila-edge); border-radius: var(--mila-radius-md); background: var(--mila-input-bg); color: var(--mila-text-primary); font: 14px var(--mila-font-sans); }
+.gallery-search input:focus-visible, .sidebar-search input:focus-visible { outline: 2px solid var(--mila-edge-focus); outline-offset: 2px; }
+.sidebar-search { margin-bottom: 18px; }
+.search-empty { font-size: 13px; color: var(--mila-text-muted); }
+.gallery-preview { background: var(--mila-surface); }
+.gallery-info { border-top: 1px solid var(--mila-divider); }
+.code-label { display: flex; align-items: center; justify-content: space-between; }
+.code-label button { padding: 4px 8px; border: 1px solid var(--mila-edge); border-radius: var(--mila-radius-md); background: var(--mila-surface); color: var(--mila-text-body); font: inherit; cursor: pointer; }
+.code-label button:hover { color: var(--mila-text-primary); border-color: var(--mila-edge-hover); }
+.copy-error { margin: 0; padding: 8px 16px; background: var(--mila-surface-raised); font-size: 13px; }
+@media (max-width: 700px) {
+  .home-intro { padding: 56px 0 48px; }
+  .sidebar-search { width: 160px; flex: 0 0 auto; margin: 0; }
+}

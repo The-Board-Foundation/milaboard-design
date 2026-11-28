@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Badge, Banner, Button, Input, Select, Textarea } from '../../react';
 
 export const groups = [
@@ -8,7 +8,18 @@ export const groups = [
 ];
 
 function Example({ children, code }: { children: ReactNode; code: string }) {
-  return <div className="example"><div className="example-label">Preview</div><div className="example-preview">{children}</div><div className="example-label code-label">Code</div><pre><code>{code}</code></pre></div>;
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setCopyError(false);
+    } catch {
+      setCopyError(true);
+    }
+  }
+  return <div className="example"><div className="example-label">Preview</div><div className="example-preview">{children}</div><div className="example-label code-label"><span>Code</span><button type="button" onClick={copyCode}>{copied ? 'Copied' : 'Copy code'}</button></div>{copyError && <p className="copy-error" role="status">Could not copy. Select the code below to copy it.</p>}<pre><code>{code}</code></pre></div>;
 }
 
 function Page({ group, title, description, children }: { group: string; title: string; description: string; children: ReactNode }) {
@@ -34,7 +45,9 @@ const componentGallery = [
 ];
 
 export function Home({ root }: { root: string }) {
-  return <div className="home"><div className="home-intro"><span className="eyebrow">MILABOARD DESIGN SYSTEM</span><h1>Design for the way you work.</h1><p className="lead">The foundations and components behind Milaboard. Build consistent interfaces for the web and browser extensions.</p><div className="intro-links"><a className="primary-link" href={`${root}docs/introduction/`}>Read the docs</a><a href="#components">Explore components</a></div></div><section className="component-gallery" id="components"><div className="gallery-heading"><span className="eyebrow">COMPONENTS</span><h2>Explore the components</h2><p>See how each component looks and learn how to use it.</p></div><div className="gallery-grid">{componentGallery.map(component => <a className="gallery-card" key={component.name} href={`${root}docs/${component.name.toLowerCase().replace(/ /g, '-')}/`}><div className="gallery-preview" aria-hidden="true">{component.preview}</div><div className="gallery-info"><h3>{component.name}</h3><p>{component.description}</p></div></a>)}</div></section></div>;
+  const [query, setQuery] = useState('');
+  const filtered = componentGallery.filter(component => component.name.toLowerCase().includes(query.trim().toLowerCase()));
+  return <div className="home"><div className="home-intro"><span className="eyebrow">MILABOARD DESIGN SYSTEM</span><h1>Milaboard components.</h1><p className="lead">Components and styles for Milaboard apps and browser extensions.</p><div className="intro-links"><a className="primary-link" href={`${root}docs/introduction/`}>Read the docs</a><a href="#components">Explore components</a></div></div><section className="component-gallery" id="components"><div className="gallery-heading"><span className="eyebrow">COMPONENTS</span><h2>Explore the components</h2><p>See how each component looks and learn how to use it.</p></div><label className="gallery-search"><span>Search components</span><input type="search" placeholder="Search components" value={query} onChange={event => setQuery(event.target.value)} /></label>{filtered.length === 0 && <p role="status">No components found.</p>}<div className="gallery-grid">{filtered.map(component => <a className="gallery-card" key={component.name} href={`${root}docs/${component.name.toLowerCase().replace(/ /g, '-')}/`}><div className="gallery-preview" aria-hidden="true">{component.preview}</div><div className="gallery-info"><h3>{component.name}</h3><p>{component.description}</p></div></a>)}</div></section></div>;
 }
 
 const importStyles = `import '@the-board-foundation/milaboard-design';`;
