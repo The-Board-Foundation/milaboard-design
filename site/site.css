@@ -1,10 +1,11 @@
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--site-topbar-height); }
+:root { --site-topbar-height: 68px; --site-max-width: 1440px; }
 body { margin: 0; background: var(--mila-surface); color: var(--mila-text-primary); font: 16px/1.6 var(--mila-font-sans); }
 a { color: inherit; text-decoration-color: var(--mila-edge); text-underline-offset: 3px; }
 a:hover { text-decoration-color: var(--mila-accent); }
-.skip-link { position: absolute; left: 12px; top: -80px; z-index: 5; background: var(--mila-surface); padding: 8px; }
+.skip-link { position: absolute; left: 12px; top: -80px; z-index: calc(var(--mila-z-bar) + 1); background: var(--mila-surface); padding: 8px; }
 .skip-link:focus { top: 12px; }
-.topbar { height: 68px; padding: 0 42px; border-bottom: 1px solid var(--mila-divider); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.topbar { position: sticky; top: 0; z-index: var(--mila-z-bar); box-sizing: border-box; height: var(--site-topbar-height); padding: 0 max(42px, calc((100% - var(--site-max-width)) / 2 + 42px)); background: var(--mila-surface); border-bottom: 1px solid var(--mila-divider); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .wordmark { display: flex; gap: 11px; align-items: center; font-size: 14px; font-weight: 700; text-decoration: none; }
 .wordmark img { width: 17px; height: 17px; }
 .wordmark-muted { color: var(--mila-text-muted); font-weight: 500; }
@@ -13,9 +14,9 @@ a:hover { text-decoration-color: var(--mila-accent); }
 .top-nav a:hover { color: var(--mila-text-primary); }
 .top-actions { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mila-text-body); }
 .top-actions select { font: inherit; color: var(--mila-text-primary); background: var(--mila-surface); border: 1px solid var(--mila-edge); border-radius: 4px; padding: 6px; }
-.shell { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 1440px; margin: auto; }
+.shell { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: var(--site-max-width); margin: auto; }
 .sidebar { padding: 42px 25px 40px 42px; border-right: 1px solid var(--mila-divider); }
-.sidebar nav { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; padding-right: 6px; display: flex; flex-direction: column; gap: 5px; }
+.sidebar nav { position: sticky; top: calc(var(--site-topbar-height) + 24px); max-height: calc(100vh - var(--site-topbar-height) - 48px); overflow-y: auto; padding-right: 6px; display: flex; flex-direction: column; gap: 5px; }
 .sidebar p { font-size: 11px; font-weight: 700; letter-spacing: .09em; color: var(--mila-text-muted); margin: 22px 0 8px; }
 .sidebar p:first-child { margin-top: 0; }
 .nav-group { display: flex; flex-direction: column; gap: 3px; }
@@ -23,7 +24,7 @@ a:hover { text-decoration-color: var(--mila-accent); }
 .sidebar a { font-size: 14px; text-decoration: none; color: var(--mila-text-body); padding: 6px 10px; margin-left: -10px; border-radius: var(--mila-radius-md); }
 .sidebar a:hover { color: var(--mila-accent); }
 .sidebar a[aria-current='page'] { background: var(--mila-surface-raised); color: var(--mila-text-heading); font-weight: 600; }
-.content { max-width: 1040px; min-height: calc(100vh - 68px); display: flex; flex-direction: column; padding: 52px 42px 0; margin: 0 auto; }
+.content { max-width: 1040px; min-height: calc(100vh - var(--site-topbar-height)); display: flex; flex-direction: column; padding: 52px 42px 0; margin: 0 auto; }
 .guide-article { max-width: 760px; flex: 1; }
 .doc-layout { display: grid; grid-template-columns: minmax(0, 760px) 180px; gap: 44px; align-items: start; flex: 1; }
 .doc-article { min-width: 0; }
@@ -198,7 +199,7 @@ pre.code-numbered .code-line::before {
 .doc-example-block { margin-top: 24px; }
 
 /* Right-hand table of contents */
-.toc { position: sticky; top: 24px; padding-left: 16px; border-left: 1px solid var(--mila-divider); }
+.toc { position: sticky; top: calc(var(--site-topbar-height) + 24px); padding-left: 16px; border-left: 1px solid var(--mila-divider); }
 .toc-title { margin: 0 0 10px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mila-text-muted); }
 .toc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .toc a { font-size: 13px; text-decoration: none; color: var(--mila-text-body); }
