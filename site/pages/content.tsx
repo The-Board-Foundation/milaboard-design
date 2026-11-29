@@ -6,10 +6,12 @@ import {
   type ComponentEntry,
 } from './catalog';
 import { CodeBlock } from './highlight';
+import { FoundationPage, foundationPages } from './foundations';
+import { Page } from './page';
 
 export const groups = [
   { label: 'Get started', links: [['Introduction', 'docs/introduction/'], ['Installation', 'docs/installation/']] },
-  { label: 'Foundations', links: [['Color', 'docs/color/'], ['Typography', 'docs/typography/']] },
+  { label: 'Foundations', links: [['Overview', 'docs/foundations/'], ...foundationPages.map(page => [page.title, `docs/${page.slug}/`] as [string, string])] },
   { label: 'Components', links: componentCatalog.map(item => [item.name, `docs/${item.slug}/`] as [string, string]) },
 ];
 
@@ -127,17 +129,6 @@ function InstallBlock({ component }: { component: ComponentEntry }) {
         <CodeBlock code={activeCode} language="tsx" />
       </div>
     </div>
-  );
-}
-
-function Page({ group, title, description, children }: { group: string; title: string; description: string; children: ReactNode }) {
-  return (
-    <article className="guide-article">
-      <div className="breadcrumbs">Documentation <span>/</span> {group}</div>
-      <h1>{title}</h1>
-      <p className="page-description">{description}</p>
-      {children}
-    </article>
   );
 }
 
@@ -371,6 +362,8 @@ const importStyles = `import '@the-board-foundation/milaboard-design';`;
 export function Documentation({ page, root }: { page: string; root: string }) {
   const component = componentCatalog.find(item => item.slug === page);
   if (component) return <ComponentDocPage component={component} root={root} />;
+  const foundation = FoundationPage({ page, root });
+  if (foundation) return foundation;
 
   switch (page) {
     case 'introduction':
@@ -380,7 +373,7 @@ export function Documentation({ page, root }: { page: string; root: string }) {
           <p>Milaboard Design provides CSS tokens, fonts, visual primitives, and {componentCatalog.length} documented UI components for React and plain HTML. Use the CSS on its own or import the React components.</p>
           <div className="doc-cards">
             <a href={`${root}docs/installation/`}><strong>Installation</strong><span>Add the design system to a project.</span></a>
-            <a href={`${root}docs/color/`}><strong>Foundations</strong><span>Explore the shared visual language.</span></a>
+            <a href={`${root}docs/foundations/`}><strong>Foundations</strong><span>Explore the shared visual language.</span></a>
             <a href={`${root}docs/button/`}><strong>Components</strong><span>Browse all {componentCatalog.length} controls.</span></a>
           </div>
           <h2>Component coverage</h2>
@@ -418,36 +411,6 @@ export function Documentation({ page, root }: { page: string; root: string }) {
           <h2>Use a component</h2>
           <CodeBlock code={`import { Button } from '@the-board-foundation/milaboard-design/react';\n\n<Button variant="primary">Save changes</Button>`} language="tsx" />
           <p>The React entry requires React 18 or 19, and React DOM when using portal overlays such as Modal, Drawer, MediaViewer, Popover, Tooltip, Toast, ContextMenu, and floating SearchPalette. The CSS also works without React. For extension and Shadow DOM setup, see the <a href="https://github.com/The-Board-Foundation/milaboard-design/blob/main/docs/usage.md">usage guide</a>.</p>
-        </Page>
-      );
-    case 'color':
-      return (
-        <Page group="Foundations" title="Color" description="Neutral surfaces and a restrained orange accent give Milaboard its visual language.">
-          <h2>Semantic colors</h2>
-          <p>Use semantic tokens so surfaces, text, and borders adapt to the active theme.</p>
-          <div className="swatches">
-            {[['Page', '--mila-page-bg'], ['Surface', '--mila-surface'], ['Raised', '--mila-surface-raised'], ['Border', '--mila-edge'], ['Accent', '--mila-accent']].map(([label, token]) => (
-              <div className="swatch" key={token}>
-                <div style={{ background: `var(${token})` }} />
-                <strong>{label}</strong>
-                <code>{token}</code>
-              </div>
-            ))}
-          </div>
-          <h2>Theme</h2>
-          <p>Tokens follow the system preference by default. Set <code>data-theme="light"</code> or <code>data-theme="dark"</code> on the document root to select a theme.</p>
-          <CodeBlock code={'<html data-theme="dark">'} language="html" />
-          <p>Reserve the accent for one primary action per view and active tab indicators.</p>
-        </Page>
-      );
-    case 'typography':
-      return (
-        <Page group="Foundations" title="Typography" description="Type styles for clear, compact Milaboard interfaces.">
-          <div className="type-sample"><span>Aa</span><div><strong>Inter</strong><p>Controls, labels, lists, and body text.</p></div></div>
-          <div className="type-sample serif-sample"><span>Aa</span><div><strong>Georgia</strong><p>Prominent welcome and authentication headings.</p></div></div>
-          <h2>Font tokens</h2>
-          <CodeBlock code={`font-family: var(--mila-font-sans);\nfont-family: var(--mila-font-serif);\nfont-family: var(--mila-font-mono);`} language="css" />
-          <p>The package includes Inter and Roboto Mono. Import the shared stylesheet or <code>fonts.css</code> to load them.</p>
         </Page>
       );
     default:

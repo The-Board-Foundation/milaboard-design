@@ -1,4 +1,4 @@
-export const guideSlugs = ['introduction', 'installation', 'color', 'typography'] as const;
+export const guideSlugs = ['introduction', 'installation', 'foundations', 'color', 'typography', 'radius', 'elevation', 'motion'] as const;
 
 export const componentSlugs = [
   'account-menu',
@@ -26,6 +26,7 @@ export const componentSlugs = [
   'kbd',
   'media-viewer',
   'modal',
+  'nav-list',
   'panel',
   'popover',
   'progress',

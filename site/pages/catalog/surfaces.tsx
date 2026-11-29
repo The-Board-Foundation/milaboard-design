@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   BoardTile,
   Breadcrumb,
@@ -13,6 +13,9 @@ import {
   ColorSwatchCard,
   Divider,
   EmptyState,
+  NavList,
+  NavListGroup,
+  NavListItem,
   Panel,
   PanelFooter,
   PanelHeader,
@@ -34,6 +37,7 @@ import {
   TopBar,
   TopBarButton,
   type BreadcrumbItem,
+  useScrollSpy,
 } from '../../../react';
 import type { ComponentEntry } from './types';
 
@@ -315,6 +319,60 @@ function TabsVerticalDemo() {
         <TabPanel value="privacy"><span className="mila-hint">Control history and backups.</span></TabPanel>
       </div>
     </Tabs>
+  );
+}
+
+function NavListDemo() {
+  const [current, setCurrent] = useState('boards');
+  const item = (id: string, label: string, trailing?: string) => (
+    <NavListItem current={current === id} trailing={trailing} onClick={() => setCurrent(id)}>{label}</NavListItem>
+  );
+  return (
+    <NavList aria-label="Workspace" className="demo-nav-list">
+      <NavListGroup label="Workspace">
+        {item('boards', 'Boards', '12')}
+        {item('activity', 'Activity')}
+        {item('trash', 'Trash')}
+      </NavListGroup>
+      <NavListGroup label="Settings">
+        {item('account', 'Account')}
+        {item('appearance', 'Appearance')}
+      </NavListGroup>
+    </NavList>
+  );
+}
+
+const SPY_SECTIONS = [['spy-general', 'General'], ['spy-canvas', 'Canvas'], ['spy-notes', 'Notes'], ['spy-tables', 'Tables']] as const;
+
+function NavListScrollSpyDemo() {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const active = useScrollSpy(SPY_SECTIONS.map(([id]) => id), { root: scrollRef });
+  return (
+    <div className="demo-nav-spy">
+      <NavList aria-label="Shortcut sections" className="demo-nav-spy-list">
+        {SPY_SECTIONS.map(([id, label]) => (
+          <NavListItem
+            key={id}
+            href={`#${id}`}
+            current={active === id ? 'location' : undefined}
+            onClick={event => {
+              event.preventDefault();
+              const section = document.getElementById(id);
+              const scroll = scrollRef.current;
+              if (section && scroll) scroll.scrollTo({ top: scroll.scrollTop + section.getBoundingClientRect().top - scroll.getBoundingClientRect().top, behavior: 'smooth' });
+            }}
+          >{label}</NavListItem>
+        ))}
+      </NavList>
+      <div ref={scrollRef} className="demo-nav-spy-body">
+        {SPY_SECTIONS.map(([id, label]) => (
+          <section key={id}>
+            <h4 id={id}>{label}</h4>
+            <p className="mila-hint">Shortcuts for {label.toLowerCase()} appear here.</p>
+          </section>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -943,6 +1001,88 @@ export default function SettingRowExample() {
       { name: 'label / title', type: 'ReactNode', description: 'Setting name shown on the left.' },
       { name: 'description', type: 'ReactNode', description: 'Optional supporting text.' },
       { name: 'disabled', type: 'boolean', defaultValue: 'false', description: 'Dims row and disables toggle in PreferenceRow.' },
+    ],
+  },
+  {
+    slug: 'nav-list',
+    name: 'Nav list',
+    category: 'Navigation',
+    description: 'A vertical list of links or section jumps, with optional group labels.',
+    keywords: ['sidebar', 'navigation', 'sections', 'scroll spy', 'menu'],
+    exports: ['NavList', 'NavListGroup', 'NavListItem', 'useScrollSpy'],
+    cssClasses: ['.mila-nav-list', '.mila-nav-list-group', '.mila-nav-list-label', '.mila-nav-list-item', '.mila-nav-list-icon', '.mila-nav-list-trailing'],
+    tokens: ['--mila-row-hover', '--mila-surface-raised', '--mila-text-body', '--mila-radius-lg'],
+    galleryPreview: (
+      <div className="mila-nav-list gallery-nav-list">
+        <div className="mila-nav-list-group">
+          <div className="mila-nav-list-label">Workspace</div>
+          <span className="mila-nav-list-item" aria-current="page"><span className="mila-nav-list-text">Boards</span><span className="mila-nav-list-trailing">12</span></span>
+          <span className="mila-nav-list-item"><span className="mila-nav-list-text">Activity</span></span>
+          <span className="mila-nav-list-item"><span className="mila-nav-list-text">Trash</span></span>
+        </div>
+      </div>
+    ),
+    Demo: NavListDemo,
+    usageCode: `<NavList aria-label="Settings">\n  <NavListGroup label="Settings">\n    <NavListItem href="/settings/account" current>Account</NavListItem>\n    <NavListItem href="/settings/appearance">Appearance</NavListItem>\n  </NavListGroup>\n</NavList>`,
+    code: `import { useState } from 'react';
+import { NavList, NavListGroup, NavListItem } from '@the-board-foundation/milaboard-design/react';
+
+export default function NavListExample() {
+  const [current, setCurrent] = useState('boards');
+  return (
+    <NavList aria-label="Workspace" style={{ width: 200 }}>
+      <NavListGroup label="Workspace">
+        <NavListItem current={current === 'boards'} trailing="12" onClick={() => setCurrent('boards')}>Boards</NavListItem>
+        <NavListItem current={current === 'activity'} onClick={() => setCurrent('activity')}>Activity</NavListItem>
+        <NavListItem current={current === 'trash'} onClick={() => setCurrent('trash')}>Trash</NavListItem>
+      </NavListGroup>
+      <NavListGroup label="Settings">
+        <NavListItem current={current === 'account'} onClick={() => setCurrent('account')}>Account</NavListItem>
+        <NavListItem current={current === 'appearance'} onClick={() => setCurrent('appearance')}>Appearance</NavListItem>
+      </NavListGroup>
+    </NavList>
+  );
+}`,
+    cssExample: `<nav class="mila-nav-list" aria-label="Settings">\n  <div class="mila-nav-list-group">\n    <div class="mila-nav-list-label">Settings</div>\n    <a class="mila-nav-list-item" href="/settings/account" aria-current="page"><span class="mila-nav-list-text">Account</span></a>\n    <a class="mila-nav-list-item" href="/settings/appearance"><span class="mila-nav-list-text">Appearance</span></a>\n  </div>\n</nav>`,
+    usage: 'Use NavList for page links and for jumps to sections of a long view. Use vertical Tabs instead when the list switches a panel in place. Items keep their highlight and focus ring inside their own box, so the list works inside a scroll container. To line up item text with content outside the list, move the whole list, not the items.',
+    accessibility: 'Renders a nav landmark, so give each NavList an aria-label. The current item gets aria-current: "page" for page links and "location" for section jumps. Items with href render as links. Other items render as buttons.',
+    examples: [
+      {
+        id: 'scroll-spy',
+        title: 'Section jumps with scroll spy',
+        description: 'useScrollSpy returns the id of the section at the top of a scroll container, so the list marks the section in view.',
+        Demo: NavListScrollSpyDemo,
+        code: `import { useRef } from 'react';
+import { NavList, NavListItem, useScrollSpy } from '@the-board-foundation/milaboard-design/react';
+
+const SECTIONS = [['general', 'General'], ['canvas', 'Canvas'], ['notes', 'Notes']] as const;
+
+export default function ShortcutSections() {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const active = useScrollSpy(SECTIONS.map(([id]) => id), { root: scrollRef });
+  return (
+    <div style={{ display: 'flex', gap: 12, height: 220 }}>
+      <NavList aria-label="Shortcut sections" style={{ width: 140 }}>
+        {SECTIONS.map(([id, label]) => (
+          <NavListItem key={id} href={\`#\${id}\`} current={active === id ? 'location' : undefined}>{label}</NavListItem>
+        ))}
+      </NavList>
+      <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto' }}>
+        {SECTIONS.map(([id, label]) => <section key={id}><h4 id={id}>{label}</h4>...</section>)}
+      </div>
+    </div>
+  );
+}`,
+      },
+    ],
+    props: [
+      { name: 'NavList', type: `ComponentProps<'nav'>`, description: 'The nav landmark. Set aria-label.' },
+      { name: 'NavListGroup label', type: 'ReactNode', description: 'Optional heading above a group of items.' },
+      { name: 'NavListItem href', type: 'string', description: 'Renders the item as a link. Without href, the item is a button.' },
+      { name: 'NavListItem current', type: `boolean | 'page' | 'location' | 'step'`, description: 'Marks the current item. true sets aria-current="page".' },
+      { name: 'NavListItem icon', type: 'ReactNode', description: 'Icon before the label.' },
+      { name: 'NavListItem trailing', type: 'ReactNode', description: 'Count or badge after the label.' },
+      { name: 'useScrollSpy(ids, options)', type: '{ root?: RefObject<HTMLElement>; offset?: number }', defaultValue: 'offset: 16', description: 'Returns the id of the current section. Uses the window when root is not set.' },
     ],
   },
   {

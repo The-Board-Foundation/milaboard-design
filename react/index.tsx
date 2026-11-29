@@ -193,6 +193,17 @@ export {
 } from './components/surfaces';
 
 export {
+  NavList,
+  NavListGroup,
+  NavListItem,
+  useScrollSpy,
+  type NavListGroupProps,
+  type NavListItemProps,
+  type NavListProps,
+  type UseScrollSpyOptions,
+} from './components/navigation';
+
+export {
   isValidCalendarDate,
   parseCalendarDate,
   utcCalendarDate,

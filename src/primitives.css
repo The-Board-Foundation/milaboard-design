@@ -355,6 +355,103 @@
   outline-offset: -2px;
 }
 
+/* Nav list */
+.mila-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mila-nav-list-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mila-nav-list-group + .mila-nav-list-group,
+.mila-nav-list-group + .mila-nav-list-item,
+.mila-nav-list-item + .mila-nav-list-group {
+  margin-top: 12px;
+}
+
+.mila-nav-list-label {
+  padding: 0 10px 4px;
+  color: var(--mila-text-muted);
+  font-size: var(--mila-text-xs);
+  font-weight: 600;
+}
+
+.mila-nav-list-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: var(--mila-radius-lg);
+  background: transparent;
+  color: var(--mila-text-body);
+  font-family: inherit;
+  font-size: var(--mila-text-md);
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--mila-duration-fast) ease, color var(--mila-duration-fast) ease;
+}
+
+.mila-nav-list-item:hover {
+  background: var(--mila-row-hover);
+  color: var(--mila-text-heading);
+}
+
+.mila-nav-list-item[aria-current]:not([aria-current='false']) {
+  background: var(--mila-surface-raised);
+  color: var(--mila-text-heading);
+  font-weight: 600;
+}
+
+.mila-nav-list-item:focus-visible {
+  outline: 2px solid var(--mila-accent);
+  outline-offset: -2px;
+}
+
+.mila-nav-list-item:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mila-nav-list-item:disabled:hover {
+  background: transparent;
+  color: var(--mila-text-body);
+}
+
+.mila-nav-list-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--mila-text-icon);
+}
+
+.mila-nav-list-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mila-nav-list-trailing {
+  flex-shrink: 0;
+  color: var(--mila-text-muted);
+  font-size: var(--mila-text-xs);
+  font-weight: 500;
+}
+
 /* Segmented toggle */
 .mila-segmented {
   display: inline-flex;

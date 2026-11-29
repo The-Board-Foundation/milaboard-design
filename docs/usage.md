@@ -78,6 +78,7 @@ Exported components and helpers:
 - Primitives: `Button`, `Input`, `PasswordInput`, `Textarea`, `AutoResizingTextarea`, `Select`, `Field`, `Badge`, `Banner`, `Divider`, `Spinner`, `Kbd`, `ShortcutHint`, `Chip`
 - Layout and surfaces: `Panel`, `PanelHeader`, `PanelSection`, `PanelFooter`, `Row`, `BoardTile`, `Breadcrumb`, `Collapsible`, `Toolbar`, `ToolbarButton`, `ToolbarDivider`, `ToolbarAction`, `Card`, `CardHeader`, `CardBody`, `CardFooter`, `ColorSwatchCard`, `SettingRow`, `PreferenceRow`, `EmptyState`, `TopBar`, `TopBarButton`, `CanvasScrollbars`
 - Controls: `Checkbox`, `ChoiceCard`, `ToggleIndicator`, `Switch`, `Tabs`, `TabList`, `Tab`, `TabPanel`, `SegmentedControl`, `Slider`, `CopyButton`, `CopyField`, `ColorPicker`, `DEFAULT_COLOR_PRESETS`, `ITEM_ACCENT_PRESETS`, `TextMarkPalette`, `NOTE_TEXT_COLORS`, `NOTE_HIGHLIGHT_COLORS`, `Dropzone`
+- Navigation: `NavList`, `NavListGroup`, `NavListItem`, `useScrollSpy`
 - Overlays: `Modal`, `ModalHeader`, `ModalBody`, `ModalFooter`, `Drawer`, `DrawerHeader`, `DrawerBody`, `DrawerFooter`, `MediaViewer`, `MediaNavigation`, `Popover`, `Tooltip`, `Toast`
 - Menus: `ContextMenu`, `MenuSurface`, `MenuItem`, `MenuCheckboxItem`, `MenuSeparator`, `MenuSubmenu`, `MenuFooter`
 - Date and time: `Calendar`, `TimeFields`, `isValidCalendarDate`, `parseCalendarDate`, `utcCalendarDate`
